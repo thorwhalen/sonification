@@ -1,38 +1,29 @@
 """Test configuration for sonification.
 
-Audio rendering here is not pure Python: turning a chord sequence into a WAV
-goes through the ``fluidsynth`` binary and needs a SoundFont file on disk.
-Neither is present on a stock CI runner, so tests that need them are marked
-``requires_audio_render`` and **deselected** (not skipped) when unavailable.
+Some tests need an environment that is not always there. They are marked and
+**deselected** (not skipped) when it is absent.
 
 Deselect rather than skip is the deliberate ecosystem convention: a skip
 reports a test that "ran" and stayed permanently yellow, which trains everyone
 to ignore it. A deselect states plainly that the test was never applicable to
-this environment, while the same test still runs for real wherever fluidsynth
-and a SoundFont exist.
+this environment, while the same test still runs for real wherever it applies.
 
-The same treatment covers ``requires_repo_checkout``: the tests that assert
-things about ``.github/workflows/ci.yml`` are meaningful in a git checkout and
+``requires_pandas`` marks the tests that feed a real ``pandas.DataFrame``
+(pandas is a dev extra, not a dependency). ``requires_repo_checkout`` marks the
+tests about ``.github/workflows/ci.yml``: meaningful in a git checkout,
 meaningless in an unpacked sdist, which ships ``tests/`` but no ``.github/``.
 CI always runs from a checkout, so those guards stay hard there.
 """
 
-import os
-import shutil
+import importlib.util
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def _audio_render_available() -> bool:
-    """Whether a real chords-to-WAV render can run in this environment."""
-    if shutil.which("fluidsynth") is None:
-        return False
-    try:
-        from tonal import DFLT_SOUNDFONT
-    except Exception:
-        return False
-    return bool(DFLT_SOUNDFONT) and os.path.exists(DFLT_SOUNDFONT)
+def _pandas_available() -> bool:
+    """Whether pandas can be imported here."""
+    return importlib.util.find_spec("pandas") is not None
 
 
 def _repo_checkout_available() -> bool:
@@ -42,7 +33,7 @@ def _repo_checkout_available() -> bool:
 
 # marker name -> predicate saying the marked tests are applicable here
 _AVAILABILITY = {
-    "requires_audio_render": _audio_render_available,
+    "requires_pandas": _pandas_available,
     "requires_repo_checkout": _repo_checkout_available,
 }
 

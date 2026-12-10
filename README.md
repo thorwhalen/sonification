@@ -1,100 +1,61 @@
-
 # sonification
- Map data to sound allowing it to be interpreted it in an auditory manner
 
+Map data to sound, so it can be heard.
 
-To install:	```pip install sonification```
-
-# Examples
+To install: `pip install sonification` (add `[play]` to play through the speakers).
 
 ```python
-import numpy as np
-import pandas as pd
-from sklearn.preprocessing import MinMaxScaler, LabelEncoder
-import simpleaudio as sa
+from sonification import sonify_dataframe
 
-
-def preprocess_dataframe(df):
-    df = df.copy()
-    # Normalize numerical columns
-    scaler = MinMaxScaler()
-    for column in df.select_dtypes(include=np.number).columns:
-        df[column] = scaler.fit_transform(df[[column]])
-
-    # Ensure durations are not zero
-    if "duration" in df.columns:
-        df["duration"] = (
-            df["duration"] + 0.01
-        )  # Adding a small value to ensure durations are not zero
-
-    # Encode categorical columns
-    label_encoders = {}
-    for column in df.select_dtypes(include="object").columns:
-        le = LabelEncoder()
-        df[column] = le.fit_transform(df[column])
-        label_encoders[column] = le
-
-    return df, label_encoders
-
-
-def generate_tone(frequency, duration, volume, sample_rate=44100):
-    t = np.linspace(0, duration, int(sample_rate * duration), False)
-    wave = volume * np.sin(frequency * t * 2 * np.pi)
-    return wave
-
-
-def map_features_to_audio(df, pitch_col, duration_col, volume_col, sample_rate=44100):
-    waveform = np.array([])
-
-    for index, row in df.iterrows():
-        pitch = row[pitch_col]
-        duration = row[duration_col]
-        volume = row[volume_col]
-
-        frequency = 440 + pitch * 440  # Example: Map pitch to frequency
-        wave = generate_tone(frequency, duration, volume, sample_rate)
-
-        # print(f"Row {index}: pitch={pitch}, duration={duration}, volume={volume}, frequency={frequency}, wave_len={len(wave)}")
-
-        waveform = np.concatenate([waveform, wave])
-
-    print(f"Final waveform length: {len(waveform)}")
-    return waveform, sample_rate
-
-
-def save_or_return_audio(waveform, sample_rate, filepath=None):
-    if filepath:
-        # Normalize waveform to int16 range
-        waveform_int16 = np.int16(waveform / np.max(np.abs(waveform)) * 32767)
-        sa.WaveObject(waveform_int16, 1, 2, sample_rate).save(filepath)
-    else:
-        return waveform, sample_rate
-
-
-def sonification_dataframe(
-    df, pitch_col, duration_col, volume_col, sample_rate=44100, filepath=None
-):
-    df, label_encoders = preprocess_dataframe(df)
-    waveform, sr = map_features_to_audio(
-        df, pitch_col, duration_col, volume_col, sample_rate
-    )
-    return save_or_return_audio(waveform, sr, filepath)
-
-
-# Example usage:
-df = pd.DataFrame(
-    {
-        "pitch": [0.2, 0.4, 0.6, 0.8],
-        "duration": [0.5, 0.5, 0.5, 0.5],
-        "volume": [0.5, 0.7, 0.9, 1.0],
-    }
-)
-waveform, sr = sonification_dataframe(df, "pitch", "duration", "volume")
-
-# To play the audio
-if waveform is not None and len(waveform) > 0:
-    play_obj = sa.play_buffer(
-        np.int16(waveform / np.max(np.abs(waveform)) * 32767), 1, 2, sr
-    )
-    play_obj.wait_done()
+table = {
+    "temperature": [12.1, 15.3, 19.8, 17.2, 13.4],
+    "rainfall": [3.0, 0.5, 0.0, 1.2, 4.1],
+    "wind": [20, 35, 10, 15, 40],
+}
+waveform, sr = sonify_dataframe(table, "temperature", "rainfall", "wind", filepath="data.wav")
 ```
+
+Each row becomes one tone: here temperature sets its pitch, rainfall its duration and wind its volume. Every column is min-max scaled to `[0, 1]` first (text columns are label-encoded), then pitch maps to 440 to 880 Hz, duration to 0.1 to 0.5 seconds and volume to 0.2 to 1.0, so any numeric data can be heard without tuning. Missing values raise an error: drop or fill them first. `table` can be a `pandas.DataFrame` or any mapping of column name to values.
+
+## Listening
+
+`filepath=` writes a mono 16-bit WAV with the standard library alone. To play it directly, install the `play` extra (`pip install 'sonification[play]'`, which brings `sounddevice`):
+
+```python
+from sonification import play
+
+play(waveform, sr)
+```
+
+In a notebook, `IPython.display.Audio(waveform, rate=sr)` works too.
+
+## Changing the mapping
+
+The pipeline's steps are public: `normalize`, `map_features_to_audio`, `tone`, `to_int16`, `write_wav`, `play`. `sonify_dataframe` takes two strategies as keyword arguments:
+
+- `to_frequency`: pitch in `[0, 1]` to Hz (default `linear_frequency`, 440 to 880 Hz);
+- `duration_range`, `volume_range`: what `[0, 1]` maps to, in seconds and amplitude;
+- `synth`: called with keyword arguments `frequency`, `duration`, `volume`, `sample_rate`, returns a waveform (default `tone`, a sine). Accept `**kwargs` so later parameters do not break it.
+
+```python
+from functools import partial
+from sonification import linear_frequency, sonify_dataframe
+
+low_and_wide = partial(linear_frequency, base=110, span=880)
+waveform, sr = sonify_dataframe(
+    table, "temperature", "rainfall", "wind", to_frequency=low_and_wide, duration_range=(0.2, 1.0)
+)
+```
+
+`import sonification` stays light: `numpy` and the pipeline load on first use.
+
+## Chords moved to `tonal`
+
+Versions up to 0.0.11 re-exported chord tools from [`tonal`](https://github.com/thorwhalen/tonal). They now live only there:
+
+```python
+from tonal.chords import chords_to_wav, register_chord_render
+from tonal.converters import convert
+```
+
+`from sonification import chords_to_wav` (and the other two) still works when `tonal` is installed, with a `DeprecationWarning` (use `tonal>=0.0.27`: older `tonal` imported `sonification.converters`). The `sonification.chords`, `sonification.converters` and `sonification.util` modules are gone.
