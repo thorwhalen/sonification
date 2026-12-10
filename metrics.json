@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 13.382948637008667,
-  "commit_message": "Merge 23e396a54813f9f4594d1ec5737a3bb26bb43568 into acdc4a25ba91ef54adeaf0f0fb3f9b2de3d2702d",
-  "commit_sha": "e5836c834db6219200f658b822d3835d5ca276cd",
+  "collection_duration_seconds": 15.23407793045044,
+  "commit_message": "ci: enable PyPI publishing (the PYPI_PASSWORD secret is set) (#11)",
+  "commit_sha": "d83390a4285a58c21c8c22dac8182406f51309be",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -39,14 +39,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-08-17T20:04:15Z",
+      "last_success_timestamp": "2026-12-10T17:03:36Z",
       "recent_failure_count": 1,
-      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/32063562511",
-      "total_runs_analyzed": 9
+      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48600272429",
+      "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-10T17:01:17.183031Z",
+  "timestamp": "2026-12-10T17:04:11.167032Z",
   "workflow_status": {}
 }

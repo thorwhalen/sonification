@@ -1,8 +1,8 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-10T17:01:17.183031Z
-commit_sha,e5836c834db6219200f658b822d3835d5ca276cd
-commit_message,Merge 23e396a54813f9f4594d1ec5737a3bb26bb43568 into acdc4a25ba91ef54adeaf0f0fb3f9b2de3d2702d
+timestamp,2026-12-10T17:04:11.167032Z
+commit_sha,d83390a4285a58c21c8c22dac8182406f51309be
+commit_message,ci: enable PyPI publishing (the PYPI_PASSWORD secret is set) (#11)
 python_version,3.10
 metrics.umpyre_stats.num_functions,36274
 metrics.umpyre_stats.num_classes,6082
@@ -20,10 +20,10 @@ metrics.umpyre_stats.pypi_version,0.0.10
 metrics.umpyre_stats.errors,"['testFiles.py: invalid non-printable character U+FEFF (testFiles.py, line 1)', ""test_func_inspect_special_encoding.py: 'utf-8' codec can't decode byte 0xa4 in position 64: invalid start byte""]"
 metrics.umpyre_stats.total_errors,2
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-08-17T20:04:15Z
+metrics.workflow_status.last_success_timestamp,2026-12-10T17:03:36Z
 metrics.workflow_status.recent_failure_count,1
-metrics.workflow_status.run_url,https://github.com/thorwhalen/sonification/actions/runs/32063562511
-metrics.workflow_status.total_runs_analyzed,9
+metrics.workflow_status.run_url,https://github.com/thorwhalen/sonification/actions/runs/48600272429
+metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
 metrics.wily.total_loc,0
@@ -38,4 +38,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,13.382948637008667
+collection_duration_seconds,15.23407793045044
