@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 4.72255277633667,
+  "commit_message": "Merge 2e7b93f0c3a2c4d5ac2f3dd963efa3d045b18bc3 into d6aa69c33f618c2eb77ce260988f349c321dc515",
+  "commit_sha": "f0370c68f5185f814f65dc8be770f3dac05fa209",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 29691,
+      "comment_lines_ratio": 0.05056644776282086,
+      "docs_lines": 130798,
+      "empty_lines": 83929,
+      "empty_lines_ratio": 0.1429386478827184,
+      "files_analyzed": 1118,
+      "function_lines": 368824,
+      "function_lines_ratio": 0.6281404981197886,
+      "mean_lines_per_function": 22.833157927320002,
+      "num_classes": 2246,
+      "num_functions": 16153,
+      "pypi_version": "0.0.11",
+      "total_lines": 587168
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-10T17:08:48Z",
+      "recent_failure_count": 1,
+      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48600710812",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-10T17:38:26.185817Z",
+  "workflow_status": {}
+}

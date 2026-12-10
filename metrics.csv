@@ -1,32 +1,22 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-10T17:38:23.754711Z
-commit_sha,2e7b93f0c3a2c4d5ac2f3dd963efa3d045b18bc3
-commit_message,"feat: sonification becomes the data-to-sound package (#7)
-
-New sonification.dataframe: one tone per table row (pitch, duration,
-volume columns), numpy only, stdlib WAV writer, playback in the `play`
-extra. `import sonification` stays light (lazy names). The tonal
-re-exports become a deprecation shim; tonal is no longer a dependency,
-and the chords/converters/util modules are removed.
-
-Closes #7"
+timestamp,2026-12-10T17:38:26.185817Z
+commit_sha,f0370c68f5185f814f65dc8be770f3dac05fa209
+commit_message,Merge 2e7b93f0c3a2c4d5ac2f3dd963efa3d045b18bc3 into d6aa69c33f618c2eb77ce260988f349c321dc515
 python_version,3.10
-metrics.umpyre_stats.num_functions,15087
-metrics.umpyre_stats.num_classes,1938
-metrics.umpyre_stats.total_lines,597827
-metrics.umpyre_stats.empty_lines,84852
-metrics.umpyre_stats.comment_lines,30186
-metrics.umpyre_stats.docs_lines,166288
-metrics.umpyre_stats.function_lines,396070
-metrics.umpyre_stats.empty_lines_ratio,0.14193403777346958
-metrics.umpyre_stats.comment_lines_ratio,0.05049286833816472
-metrics.umpyre_stats.function_lines_ratio,0.662516079066352
-metrics.umpyre_stats.mean_lines_per_function,26.252402730827864
-metrics.umpyre_stats.files_analyzed,1023
+metrics.umpyre_stats.num_functions,16153
+metrics.umpyre_stats.num_classes,2246
+metrics.umpyre_stats.total_lines,587168
+metrics.umpyre_stats.empty_lines,83929
+metrics.umpyre_stats.comment_lines,29691
+metrics.umpyre_stats.docs_lines,130798
+metrics.umpyre_stats.function_lines,368824
+metrics.umpyre_stats.empty_lines_ratio,0.1429386478827184
+metrics.umpyre_stats.comment_lines_ratio,0.05056644776282086
+metrics.umpyre_stats.function_lines_ratio,0.6281404981197886
+metrics.umpyre_stats.mean_lines_per_function,22.833157927320002
+metrics.umpyre_stats.files_analyzed,1118
 metrics.umpyre_stats.pypi_version,0.0.11
-metrics.umpyre_stats.errors,"['_shape.py: invalid syntax (_shape.py, line 4)', '_array_like.py: invalid syntax (_array_like.py, line 15)', '_nbit.py: invalid syntax (_nbit.py, line 6)', '_scalars.py: invalid syntax (_scalars.py, line 7)', '_char_codes.py: invalid syntax (_char_codes.py, line 3)', '_dtype_like.py: invalid syntax (_dtype_like.py, line 21)', 'mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)']"
-metrics.umpyre_stats.total_errors,7
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-10T17:08:48Z
 metrics.workflow_status.recent_failure_count,1
@@ -43,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,3.794523239135742
+collection_duration_seconds,4.72255277633667
