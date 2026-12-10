@@ -1,0 +1,15 @@
+﻿sonification
+============
+
+.. automodule:: sonification
+
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   chords
+   converters
+   util

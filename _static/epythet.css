@@ -1,0 +1,8 @@
+:root {
+  --color-brand: #874400;
+  --color-accent: #874400;
+}
+html.dark {
+  --color-brand: #efa555;
+  --color-accent: #efa555;
+}

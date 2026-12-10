@@ -1,0 +1,15 @@
+# sonification
+
+> Map data to sound, allowing it to be interpreted in an auditory manner
+
+
+## Pages in this subsection
+
+- [sonification](sonification.html.md): Data sonification tools.
+- [sonification.chords](sonification.chords.html.md): Tools for chords and chord progressions.
+- [sonification.converters](sonification.converters.html.md): Convert music into various formats.
+- [sonification.util](sonification.util.html.md): Utils for sonification.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

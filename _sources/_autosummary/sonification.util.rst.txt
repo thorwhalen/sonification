@@ -1,0 +1,6 @@
+sonification.util
+=================
+
+.. automodule:: sonification.util
+
+   

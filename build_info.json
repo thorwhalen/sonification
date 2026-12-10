@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-10T17:05:16Z",
+  "package": {
+    "name": "sonification",
+    "version": "0.0.11",
+    "display_name": "sonification",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "d6aa69c33f618c2eb77ce260988f349c321dc515",
+    "short_commit": "d6aa69c",
+    "branch": "main",
+    "tags": [
+      "0.0.11"
+    ],
+    "dirty": false,
+    "remote_url": "https://github.com/thorwhalen/sonification",
+    "commit_url": "https://github.com/thorwhalen/sonification/commit/d6aa69c33f618c2eb77ce260988f349c321dc515",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "thorwhalen/sonification",
+    "sha": "d83390a4285a58c21c8c22dac8182406f51309be",
+    "sha_in_history": true,
+    "ref": "refs/heads/main",
+    "ref_name": "main",
+    "run_id": "48600255949",
+    "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48600255949",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "sphinxawesome_theme",
+    "accent": "#874400",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 4,
+    "objects_documented": 0
+  },
+  "pypi": {
+    "checked": true,
+    "latest": "0.0.11",
+    "relation": "same",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/thorwhalen/sonification && cd sonification\ngit checkout d6aa69c33f618c2eb77ce260988f349c321dc515\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": true,
+    "notes": []
+  }
+}

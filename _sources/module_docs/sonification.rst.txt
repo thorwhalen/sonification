@@ -1,4 +1,0 @@
-sonification
-============
-.. automodule:: sonification
-   :members:
