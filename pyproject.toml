@@ -16,7 +16,6 @@ keywords = [
     "audio",
     "sonification",
     "data-sonification",
-    "midi",
     "sound",
 ]
 authors = [
@@ -30,11 +29,10 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.12",
     "Topic :: Multimedia :: Sound/Audio",
-    "Topic :: Multimedia :: Sound/Audio :: MIDI",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = [
-    "tonal",
+    "numpy",
 ]
 
 [project.urls]
@@ -43,9 +41,14 @@ Repository = "https://github.com/thorwhalen/sonification"
 Documentation = "https://thorwhalen.github.io/sonification"
 
 [project.optional-dependencies]
+# Playing sound through the speakers; writing WAV files needs nothing extra.
+play = [
+    "sounddevice",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
+    "pandas",
     "ruff>=0.1.0",
 ]
 docs = [
@@ -122,7 +125,7 @@ doctest_optionflags = [
     "ELLIPSIS",
 ]
 markers = [
-    "requires_audio_render: needs the fluidsynth binary and a SoundFont on disk; deselected by tests/conftest.py when either is missing",
+    "requires_pandas: feeds a real pandas.DataFrame; deselected by tests/conftest.py when pandas is not installed",
     "requires_repo_checkout: inspects repo files that ship in git but not in the sdist (.github/); deselected by tests/conftest.py when absent",
 ]
 

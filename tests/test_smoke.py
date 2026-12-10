@@ -17,7 +17,7 @@ def test_import():
 
 @pytest.mark.parametrize(
     "module_name",
-    ["sonification.chords", "sonification.converters", "sonification.util"],
+    ["sonification.dataframe"],
 )
 def test_submodules_import(module_name):
     """Every shipped submodule must import using only declared dependencies."""
@@ -45,17 +45,45 @@ def test_no_shipped_module_needs_undeclared_deps():
     assert not failures, f"modules failed to import: {failures}"
 
 
-def test_facade_reexports_resolve_to_tonal():
-    """The three re-exported names are the package's whole public contract."""
+def test_import_is_light():
+    """``import sonification`` must not load numpy; the pipeline loads on use."""
+    import subprocess
+    import sys
+
+    code = "import sys, sonification; print('numpy' in sys.modules)"
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == "False"
+
+
+def test_pipeline_names_are_exported_lazily():
     import sonification
 
-    expected_homes = {
+    for name in sonification.__all__:
+        assert callable(getattr(sonification, name)), name
+
+
+def test_names_moved_to_tonal_warn_or_explain():
+    """The old re-exports resolve via tonal (with a warning), or say where to go."""
+    import sonification
+
+    for name, home in {
         "chords_to_wav": "tonal.chords",
         "register_chord_render": "tonal.chords",
         "convert": "tonal.converters",
-    }
-    for name, home in expected_homes.items():
-        obj = getattr(sonification, name, None)
-        assert obj is not None, f"sonification.{name} is missing"
-        assert callable(obj), f"sonification.{name} is not callable"
-        assert obj.__module__ == home, f"sonification.{name} moved off {home}"
+    }.items():
+        with pytest.warns(DeprecationWarning, match=home):
+            try:
+                obj = getattr(sonification, name)
+            except AttributeError as exc:
+                assert "pip install tonal" in str(exc)
+            else:
+                assert obj.__module__ == home
+
+
+def test_unknown_attribute_raises_attribute_error():
+    import sonification
+
+    with pytest.raises(AttributeError):
+        sonification.no_such_name
