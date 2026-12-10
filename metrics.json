@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 15.23407793045044,
-  "commit_message": "ci: enable PyPI publishing (the PYPI_PASSWORD secret is set) (#11)",
-  "commit_sha": "d83390a4285a58c21c8c22dac8182406f51309be",
+  "collection_duration_seconds": 3.794523239135742,
+  "commit_message": "feat: sonification becomes the data-to-sound package (#7)\n\nNew sonification.dataframe: one tone per table row (pitch, duration,\nvolume columns), numpy only, stdlib WAV writer, playback in the `play`\nextra. `import sonification` stays light (lazy names). The tonal\nre-exports become a deprecation shim; tonal is no longer a dependency,\nand the chords/converters/util modules are removed.\n\nCloses #7",
+  "commit_sha": "2e7b93f0c3a2c4d5ac2f3dd963efa3d045b18bc3",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,42 +11,47 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 70079,
-      "comment_lines_ratio": 0.061143383629602616,
-      "docs_lines": 245234,
-      "empty_lines": 166244,
-      "empty_lines_ratio": 0.1450465998104947,
+      "comment_lines": 30186,
+      "comment_lines_ratio": 0.05049286833816472,
+      "docs_lines": 166288,
+      "empty_lines": 84852,
+      "empty_lines_ratio": 0.14193403777346958,
       "errors": [
-        "testFiles.py: invalid non-printable character U+FEFF (testFiles.py, line 1)",
-        "test_func_inspect_special_encoding.py: 'utf-8' codec can't decode byte 0xa4 in position 64: invalid start byte"
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
       ],
-      "files_analyzed": 2059,
-      "function_lines": 741701,
-      "function_lines_ratio": 0.6471283662931818,
-      "mean_lines_per_function": 20.44717979820257,
-      "num_classes": 6082,
-      "num_functions": 36274,
-      "pypi_version": "0.0.10",
-      "total_errors": 2,
-      "total_lines": 1146142
+      "files_analyzed": 1023,
+      "function_lines": 396070,
+      "function_lines_ratio": 0.662516079066352,
+      "mean_lines_per_function": 26.252402730827864,
+      "num_classes": 1938,
+      "num_functions": 15087,
+      "pypi_version": "0.0.11",
+      "total_errors": 7,
+      "total_lines": 597827
     },
     "wily": {
       "cyclomatic_avg": 0.0,
-      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
+      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
       "files_analyzed": 0,
       "maintainability_index": 0.0,
       "total_loc": 0
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-10T17:03:36Z",
+      "last_success_timestamp": "2026-12-10T17:08:48Z",
       "recent_failure_count": 1,
-      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48600272429",
+      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48600710812",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-10T17:04:11.167032Z",
+  "timestamp": "2026-12-10T17:38:23.754711Z",
   "workflow_status": {}
 }
