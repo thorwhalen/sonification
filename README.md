@@ -12,7 +12,9 @@ table = {
     "rainfall": [3.0, 0.5, 0.0, 1.2, 4.1],
     "wind": [20, 35, 10, 15, 40],
 }
-waveform, sr = sonify_dataframe(table, "temperature", "rainfall", "wind", filepath="data.wav")
+waveform, sr = sonify_dataframe(
+    table, "temperature", "rainfall", "wind", filepath="data.wav"
+)
 ```
 
 Each row becomes one tone: here temperature sets its pitch, rainfall its duration and wind its volume. Every column is min-max scaled to `[0, 1]` first (text columns are label-encoded), then pitch maps to 440 to 880 Hz, duration to 0.1 to 0.5 seconds and volume to 0.2 to 1.0, so any numeric data can be heard without tuning. Missing values raise an error: drop or fill them first. `table` can be a `pandas.DataFrame` or any mapping of column name to values.
@@ -43,7 +45,12 @@ from sonification import linear_frequency, sonify_dataframe
 
 low_and_wide = partial(linear_frequency, base=110, span=880)
 waveform, sr = sonify_dataframe(
-    table, "temperature", "rainfall", "wind", to_frequency=low_and_wide, duration_range=(0.2, 1.0)
+    table,
+    "temperature",
+    "rainfall",
+    "wind",
+    to_frequency=low_and_wide,
+    duration_range=(0.2, 1.0),
 )
 ```
 
