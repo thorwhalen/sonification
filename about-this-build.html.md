@@ -2,18 +2,20 @@
 
 # About this build
 
-This documentation was built on **2026-12-10 17:05 UTC** from commit <a href="https://github.com/thorwhalen/sonification/commit/d6aa69c33f618c2eb77ce260988f349c321dc515"><code>d6aa69c</code></a> on branch <code>main</code>, for **sonification 0.0.11** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 17:42 UTC** from commit <a href="https://github.com/thorwhalen/sonification/commit/984af0865e7be3071f47bebca421751b92502e24"><code>984af08</code></a> on branch <code>main</code>, for **sonification 0.0.12** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                                |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/sonification/commit/d6aa69c33f618c2eb77ce260988f349c321dc515"><code>d6aa69c33f618c2eb77ce260988f349c321dc515</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/sonification/commit/984af0865e7be3071f47bebca421751b92502e24"><code>984af0865e7be3071f47bebca421751b92502e24</code></a> |
 | Branch              | <code>main</code>                                                                                                                                              |
-| Tags at this commit | <code>0.0.11</code>                                                                                                                                            |
+| Tags at this commit | <code>0.0.12</code>                                                                                                                                            |
 | Working tree        | clean                                                                                                                                                          |
 | Remote              | <code>https://github.com/thorwhalen/sonification</code>                                                                                                        |
 
@@ -22,9 +24,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                               |
 |--------------|-----------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/sonification</code>                                                          |
-| Run          | <a href="https://github.com/thorwhalen/sonification/actions/runs/48600255949">48600255949</a> |
+| Run          | <a href="https://github.com/thorwhalen/sonification/actions/runs/48606950665">48606950665</a> |
 | Ref          | <code>refs/heads/main</code>                                                                  |
-| Event commit | <code>d83390a4285a58c21c8c22dac8182406f51309be</code> (in the history of the built commit)    |
+| Event commit | <code>233bd6f5e12a3bb496d26a189c2c1a36757ba851</code> (in the history of the built commit)    |
 
 ## Tools
 
@@ -49,13 +51,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/sonification/0.0.11/">0.0.11</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/sonification/0.0.11/">0.0.11</a>, older than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/sonification && cd sonification
-git checkout d6aa69c33f618c2eb77ce260988f349c321dc515
+git checkout 984af0865e7be3071f47bebca421751b92502e24
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

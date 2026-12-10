@@ -1,0 +1,20 @@
+sonification.dataframe
+======================
+
+.. automodule:: sonification.dataframe
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      linear_frequency
+      map_features_to_audio
+      normalize
+      play
+      sonify_dataframe
+      stretch
+      to_int16
+      tone
+      write_wav
+   

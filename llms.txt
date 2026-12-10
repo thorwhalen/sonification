@@ -5,13 +5,11 @@
 
 ## Pages
 
-- [sonification](index.html.md): Map data to sound allowing it to be interpreted it in an auditory manner
-- [API reference](api.html.md): | &#96;sonification&#96;   | Data sonification tools.   |
-- [sonification](_autosummary/sonification.html.md): Data sonification tools.
-- [sonification.chords](_autosummary/sonification.chords.html.md): Tools for chords and chord progressions.
-- [sonification.converters](_autosummary/sonification.converters.html.md): Convert music into various formats.
-- [sonification.util](_autosummary/sonification.util.html.md): Utils for sonification.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 17:05 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [sonification](index.html.md): Map data to sound, so it can be heard.
+- [API reference](api.html.md): | &#96;sonification&#96;   | Data sonification: map data to sound so it can be heard.   |
+- [sonification](_autosummary/sonification.html.md): Data sonification: map data to sound so it can be heard.
+- [sonification.dataframe](_autosummary/sonification.dataframe.html.md): Turn the rows of a table into a sequence of tones.
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 17:42 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

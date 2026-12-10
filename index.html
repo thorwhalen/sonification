@@ -83,9 +83,7 @@
 <ul>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="api.html">API reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l2" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="_autosummary/sonification.html">sonification<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
-<li class="toctree-l3"><a class="reference internal" href="_autosummary/sonification.chords.html">sonification.chords</a></li>
-<li class="toctree-l3"><a class="reference internal" href="_autosummary/sonification.converters.html">sonification.converters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="_autosummary/sonification.util.html">sonification.util</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/sonification.dataframe.html">sonification.dataframe</a></li>
 </ul>
 </li>
 </ul>
@@ -106,111 +104,74 @@
 
 <section id="sonification">
 <h1>sonification<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification">¶</a></h1>
-<p>Map data to sound allowing it to be interpreted it in an auditory manner</p>
-<p>To install:	<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">sonification</span></code></p>
-</section>
-<section id="examples">
-<h1>Examples<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#examples">¶</a></h1>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="line-2"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-</span><span id="line-3"><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">MinMaxScaler</span><span class="p">,</span> <span class="n">LabelEncoder</span>
-</span><span id="line-4"><span class="kn">import</span><span class="w"> </span><span class="nn">simpleaudio</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sa</span>
-</span><span id="line-5">
-</span><span id="line-6">
-</span><span id="line-7"><span class="k">def</span><span class="w"> </span><span class="nf">preprocess_dataframe</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
-</span><span id="line-8">    <span class="n">df</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-</span><span id="line-9">    <span class="c1"># Normalize numerical columns</span>
-</span><span id="line-10">    <span class="n">scaler</span> <span class="o">=</span> <span class="n">MinMaxScaler</span><span class="p">()</span>
-</span><span id="line-11">    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-</span><span id="line-12">        <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="n">column</span><span class="p">]])</span>
-</span><span id="line-13">
-</span><span id="line-14">    <span class="c1"># Ensure durations are not zero</span>
-</span><span id="line-15">    <span class="k">if</span> <span class="s2">"duration"</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-</span><span id="line-16">        <span class="n">df</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-17">            <span class="n">df</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.01</span>
-</span><span id="line-18">        <span class="p">)</span>  <span class="c1"># Adding a small value to ensure durations are not zero</span>
-</span><span id="line-19">
-</span><span id="line-20">    <span class="c1"># Encode categorical columns</span>
-</span><span id="line-21">    <span class="n">label_encoders</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-22">    <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"object"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
-</span><span id="line-23">        <span class="n">le</span> <span class="o">=</span> <span class="n">LabelEncoder</span><span class="p">()</span>
-</span><span id="line-24">        <span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">le</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">column</span><span class="p">])</span>
-</span><span id="line-25">        <span class="n">label_encoders</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">le</span>
-</span><span id="line-26">
-</span><span id="line-27">    <span class="k">return</span> <span class="n">df</span><span class="p">,</span> <span class="n">label_encoders</span>
-</span><span id="line-28">
-</span><span id="line-29">
-</span><span id="line-30"><span class="k">def</span><span class="w"> </span><span class="nf">generate_tone</span><span class="p">(</span><span class="n">frequency</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">44100</span><span class="p">):</span>
-</span><span id="line-31">    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="o">*</span> <span class="n">duration</span><span class="p">),</span> <span class="kc">False</span><span class="p">)</span>
-</span><span id="line-32">    <span class="n">wave</span> <span class="o">=</span> <span class="n">volume</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">frequency</span> <span class="o">*</span> <span class="n">t</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span>
-</span><span id="line-33">    <span class="k">return</span> <span class="n">wave</span>
-</span><span id="line-34">
-</span><span id="line-35">
-</span><span id="line-36"><span class="k">def</span><span class="w"> </span><span class="nf">map_features_to_audio</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">pitch_col</span><span class="p">,</span> <span class="n">duration_col</span><span class="p">,</span> <span class="n">volume_col</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">44100</span><span class="p">):</span>
-</span><span id="line-37">    <span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([])</span>
-</span><span id="line-38">
-</span><span id="line-39">    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">df</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
-</span><span id="line-40">        <span class="n">pitch</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">pitch_col</span><span class="p">]</span>
-</span><span id="line-41">        <span class="n">duration</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">duration_col</span><span class="p">]</span>
-</span><span id="line-42">        <span class="n">volume</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">volume_col</span><span class="p">]</span>
-</span><span id="line-43">
-</span><span id="line-44">        <span class="n">frequency</span> <span class="o">=</span> <span class="mi">440</span> <span class="o">+</span> <span class="n">pitch</span> <span class="o">*</span> <span class="mi">440</span>  <span class="c1"># Example: Map pitch to frequency</span>
-</span><span id="line-45">        <span class="n">wave</span> <span class="o">=</span> <span class="n">generate_tone</span><span class="p">(</span><span class="n">frequency</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">volume</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-46">
-</span><span id="line-47">        <span class="c1"># print(f"Row {index}: pitch={pitch}, duration={duration}, volume={volume}, frequency={frequency}, wave_len={len(wave)}")</span>
-</span><span id="line-48">
-</span><span id="line-49">        <span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">waveform</span><span class="p">,</span> <span class="n">wave</span><span class="p">])</span>
-</span><span id="line-50">
-</span><span id="line-51">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Final waveform length: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-52">    <span class="k">return</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span>
-</span><span id="line-53">
-</span><span id="line-54">
-</span><span id="line-55"><span class="k">def</span><span class="w"> </span><span class="nf">save_or_return_audio</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="line-56">    <span class="k">if</span> <span class="n">filepath</span><span class="p">:</span>
-</span><span id="line-57">        <span class="c1"># Normalize waveform to int16 range</span>
-</span><span id="line-58">        <span class="n">waveform_int16</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">(</span><span class="n">waveform</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">waveform</span><span class="p">))</span> <span class="o">*</span> <span class="mi">32767</span><span class="p">)</span>
-</span><span id="line-59">        <span class="n">sa</span><span class="o">.</span><span class="n">WaveObject</span><span class="p">(</span><span class="n">waveform_int16</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
-</span><span id="line-60">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-61">        <span class="k">return</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span>
-</span><span id="line-62">
-</span><span id="line-63">
-</span><span id="line-64"><span class="k">def</span><span class="w"> </span><span class="nf">sonification_dataframe</span><span class="p">(</span>
-</span><span id="line-65">    <span class="n">df</span><span class="p">,</span> <span class="n">pitch_col</span><span class="p">,</span> <span class="n">duration_col</span><span class="p">,</span> <span class="n">volume_col</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">44100</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="kc">None</span>
-</span><span id="line-66"><span class="p">):</span>
-</span><span id="line-67">    <span class="n">df</span><span class="p">,</span> <span class="n">label_encoders</span> <span class="o">=</span> <span class="n">preprocess_dataframe</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
-</span><span id="line-68">    <span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">map_features_to_audio</span><span class="p">(</span>
-</span><span id="line-69">        <span class="n">df</span><span class="p">,</span> <span class="n">pitch_col</span><span class="p">,</span> <span class="n">duration_col</span><span class="p">,</span> <span class="n">volume_col</span><span class="p">,</span> <span class="n">sample_rate</span>
-</span><span id="line-70">    <span class="p">)</span>
-</span><span id="line-71">    <span class="k">return</span> <span class="n">save_or_return_audio</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span>
-</span><span id="line-72">
-</span><span id="line-73">
-</span><span id="line-74"><span class="c1"># Example usage:</span>
-</span><span id="line-75"><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-</span><span id="line-76">    <span class="p">{</span>
-</span><span id="line-77">        <span class="s2">"pitch"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">],</span>
-</span><span id="line-78">        <span class="s2">"duration"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span>
-</span><span id="line-79">        <span class="s2">"volume"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span>
-</span><span id="line-80">    <span class="p">}</span>
-</span><span id="line-81"><span class="p">)</span>
-</span><span id="line-82"><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">sonification_dataframe</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s2">"pitch"</span><span class="p">,</span> <span class="s2">"duration"</span><span class="p">,</span> <span class="s2">"volume"</span><span class="p">)</span>
-</span><span id="line-83">
-</span><span id="line-84"><span class="c1"># To play the audio</span>
-</span><span id="line-85"><span class="k">if</span> <span class="n">waveform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-86">    <span class="n">play_obj</span> <span class="o">=</span> <span class="n">sa</span><span class="o">.</span><span class="n">play_buffer</span><span class="p">(</span>
-</span><span id="line-87">        <span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">(</span><span class="n">waveform</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">waveform</span><span class="p">))</span> <span class="o">*</span> <span class="mi">32767</span><span class="p">),</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sr</span>
-</span><span id="line-88">    <span class="p">)</span>
-</span><span id="line-89">    <span class="n">play_obj</span><span class="o">.</span><span class="n">wait_done</span><span class="p">()</span>
+<p>Map data to sound, so it can be heard.</p>
+<p>To install: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">sonification</span></code> (add <code class="docutils literal notranslate"><span class="pre">[play]</span></code> to play through the speakers).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">sonification</span><span class="w"> </span><span class="kn">import</span> <span class="n">sonify_dataframe</span>
+</span><span id="line-2">
+</span><span id="line-3"><span class="n">table</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="line-4">    <span class="s2">"temperature"</span><span class="p">:</span> <span class="p">[</span><span class="mf">12.1</span><span class="p">,</span> <span class="mf">15.3</span><span class="p">,</span> <span class="mf">19.8</span><span class="p">,</span> <span class="mf">17.2</span><span class="p">,</span> <span class="mf">13.4</span><span class="p">],</span>
+</span><span id="line-5">    <span class="s2">"rainfall"</span><span class="p">:</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">4.1</span><span class="p">],</span>
+</span><span id="line-6">    <span class="s2">"wind"</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">40</span><span class="p">],</span>
+</span><span id="line-7"><span class="p">}</span>
+</span><span id="line-8"><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">sonify_dataframe</span><span class="p">(</span>
+</span><span id="line-9">    <span class="n">table</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">,</span> <span class="s2">"rainfall"</span><span class="p">,</span> <span class="s2">"wind"</span><span class="p">,</span> <span class="n">filepath</span><span class="o">=</span><span class="s2">"data.wav"</span>
+</span><span id="line-10"><span class="p">)</span>
 </span></code></pre></div>
 </div>
+<p>Each row becomes one tone: here temperature sets its pitch, rainfall its duration and wind its volume. Every column is min-max scaled to <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> first (text columns are label-encoded), then pitch maps to 440 to 880 Hz, duration to 0.1 to 0.5 seconds and volume to 0.2 to 1.0, so any numeric data can be heard without tuning. Missing values raise an error: drop or fill them first. <code class="docutils literal notranslate"><span class="pre">table</span></code> can be a <code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code> or any mapping of column name to values.</p>
+<section id="listening">
+<h2>Listening<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#listening" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#listening'">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">filepath=</span></code> writes a mono 16-bit WAV with the standard library alone. To play it directly, install the <code class="docutils literal notranslate"><span class="pre">play</span></code> extra (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'sonification[play]'</span></code>, which brings <code class="docutils literal notranslate"><span class="pre">sounddevice</span></code>):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">sonification</span><span class="w"> </span><span class="kn">import</span> <span class="n">play</span>
+</span><span id="line-2">
+</span><span id="line-3"><span class="n">play</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<p>In a notebook, <code class="docutils literal notranslate"><span class="pre">IPython.display.Audio(waveform,</span> <span class="pre">rate=sr)</span></code> works too.</p>
+</section>
+<section id="changing-the-mapping">
+<h2>Changing the mapping<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#changing-the-mapping" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#changing-the-mapping'">¶</a></h2>
+<p>The pipeline’s steps are public: <code class="docutils literal notranslate"><span class="pre">normalize</span></code>, <code class="docutils literal notranslate"><span class="pre">map_features_to_audio</span></code>, <code class="docutils literal notranslate"><span class="pre">tone</span></code>, <code class="docutils literal notranslate"><span class="pre">to_int16</span></code>, <code class="docutils literal notranslate"><span class="pre">write_wav</span></code>, <code class="docutils literal notranslate"><span class="pre">play</span></code>. <code class="docutils literal notranslate"><span class="pre">sonify_dataframe</span></code> takes two strategies as keyword arguments:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">to_frequency</span></code>: pitch in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> to Hz (default <code class="docutils literal notranslate"><span class="pre">linear_frequency</span></code>, 440 to 880 Hz);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">duration_range</span></code>, <code class="docutils literal notranslate"><span class="pre">volume_range</span></code>: what <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> maps to, in seconds and amplitude;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">synth</span></code>: called with keyword arguments <code class="docutils literal notranslate"><span class="pre">frequency</span></code>, <code class="docutils literal notranslate"><span class="pre">duration</span></code>, <code class="docutils literal notranslate"><span class="pre">volume</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_rate</span></code>, returns a waveform (default <code class="docutils literal notranslate"><span class="pre">tone</span></code>, a sine). Accept <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> so later parameters do not break it.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+</span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">sonification</span><span class="w"> </span><span class="kn">import</span> <span class="n">linear_frequency</span><span class="p">,</span> <span class="n">sonify_dataframe</span>
+</span><span id="line-3">
+</span><span id="line-4"><span class="n">low_and_wide</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">linear_frequency</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">110</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">880</span><span class="p">)</span>
+</span><span id="line-5"><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">sonify_dataframe</span><span class="p">(</span>
+</span><span id="line-6">    <span class="n">table</span><span class="p">,</span>
+</span><span id="line-7">    <span class="s2">"temperature"</span><span class="p">,</span>
+</span><span id="line-8">    <span class="s2">"rainfall"</span><span class="p">,</span>
+</span><span id="line-9">    <span class="s2">"wind"</span><span class="p">,</span>
+</span><span id="line-10">    <span class="n">to_frequency</span><span class="o">=</span><span class="n">low_and_wide</span><span class="p">,</span>
+</span><span id="line-11">    <span class="n">duration_range</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+</span><span id="line-12"><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">sonification</span></code> stays light: <code class="docutils literal notranslate"><span class="pre">numpy</span></code> and the pipeline load on first use.</p>
+</section>
+<section id="chords-moved-to-tonal">
+<h2>Chords moved to <code class="docutils literal notranslate"><span class="pre">tonal</span></code><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#chords-moved-to-tonal" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#chords-moved-to-tonal'">¶</a></h2>
+<p>Versions up to 0.0.11 re-exported chord tools from <a class="reference external" href="https://github.com/thorwhalen/tonal" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">tonal</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>. They now live only there:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">tonal.chords</span><span class="w"> </span><span class="kn">import</span> <span class="n">chords_to_wav</span><span class="p">,</span> <span class="n">register_chord_render</span>
+</span><span id="line-2"><span class="kn">from</span><span class="w"> </span><span class="nn">tonal.converters</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
+</span></code></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">sonification</span> <span class="pre">import</span> <span class="pre">chords_to_wav</span></code> (and the other two) still works when <code class="docutils literal notranslate"><span class="pre">tonal</span></code> is installed, with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> (use <code class="docutils literal notranslate"><span class="pre">tonal&gt;=0.0.27</span></code>: older <code class="docutils literal notranslate"><span class="pre">tonal</span></code> imported <code class="docutils literal notranslate"><span class="pre">sonification.converters</span></code>). The <code class="docutils literal notranslate"><span class="pre">sonification.chords</span></code>, <code class="docutils literal notranslate"><span class="pre">sonification.converters</span></code> and <code class="docutils literal notranslate"><span class="pre">sonification.util</span></code> modules are gone.</p>
 <p class="epythet-aggregates">This documentation as a single file: <a href="sonification.md">sonification.md</a> (Markdown, for agents).</p>
 
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 17:05 UTC from <a href="https://github.com/thorwhalen/sonification/commit/d6aa69c33f618c2eb77ce260988f349c321dc515">d6aa69c</a> (main) · sonification 0.0.11 · <a href="about-this-build.html">about this build</a></p>
+</section>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 17:42 UTC from <a href="https://github.com/thorwhalen/sonification/commit/984af0865e7be3071f47bebca421751b92502e24">984af08</a> (main) · sonification 0.0.12 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
-<li></li>
-<li><a :data-current="activeSection === '#examples'" class="reference internal" href="#examples">Examples</a></li>
+<li><a :data-current="activeSection === '#listening'" class="reference internal" href="#listening">Listening</a></li>
+<li><a :data-current="activeSection === '#changing-the-mapping'" class="reference internal" href="#changing-the-mapping">Changing the mapping</a></li>
+<li><a :data-current="activeSection === '#chords-moved-to-tonal'" class="reference internal" href="#chords-moved-to-tonal">Chords moved to <code class="docutils literal notranslate"><span class="pre">tonal</span></code></a></li>
 </ul>
 </div>
 </aside>
@@ -224,7 +185,7 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=0c446633"></script>
+<script src="_static/documentation_options.js?v=3bbcec59"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>

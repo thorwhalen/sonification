@@ -5,10 +5,8 @@
 
 ## Pages in this subsection
 
-- [sonification](sonification.html.md): Data sonification tools.
-- [sonification.chords](sonification.chords.html.md): Tools for chords and chord progressions.
-- [sonification.converters](sonification.converters.html.md): Convert music into various formats.
-- [sonification.util](sonification.util.html.md): Utils for sonification.
+- [sonification](sonification.html.md): Data sonification: map data to sound so it can be heard.
+- [sonification.dataframe](sonification.dataframe.html.md): Turn the rows of a table into a sequence of tones.
 
 ## Optional
 

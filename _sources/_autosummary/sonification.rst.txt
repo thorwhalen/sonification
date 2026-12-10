@@ -4,12 +4,24 @@
 .. automodule:: sonification
 
    
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      sonify_dataframe
+      normalize
+      map_features_to_audio
+      linear_frequency
+      stretch
+      tone
+      to_int16
+      write_wav
+      play
+   
 .. rubric:: Modules
 
 .. autosummary::
    :toctree:
    :recursive:
 
-   chords
-   converters
-   util
+   dataframe

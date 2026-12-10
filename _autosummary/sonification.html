@@ -35,7 +35,7 @@
 <link href="../_static/epythet.css?v=e1fab1d1" rel="stylesheet" type="text/css"/>
 <link href="../search.html" rel="search" title="Search"/>
 <link href="../genindex.html" rel="index" title="Index"/>
-<link href="sonification.chords.html" rel="next" title="sonification.chords"/>
+<link href="sonification.dataframe.html" rel="next" title="sonification.dataframe"/>
 <link href="../api.html" rel="prev" title="API reference"/>
 </head>
 <body :class="{ 'overflow-hidden': showSidebar }" class="min-h-screen font-sans antialiased bg-background text-foreground" x-data="{ showSidebar: false, showScrollTop: false }">
@@ -84,9 +84,7 @@
 <ul class="current">
 <li class="toctree-l1 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="../api.html">API reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul class="current" x-show="expanded">
 <li class="toctree-l2 current" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="current reference internal expandable" href="#">sonification<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
-<li class="toctree-l3"><a class="reference internal" href="sonification.chords.html">sonification.chords</a></li>
-<li class="toctree-l3"><a class="reference internal" href="sonification.converters.html">sonification.converters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="sonification.util.html">sonification.util</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sonification.dataframe.html">sonification.dataframe</a></li>
 </ul>
 </li>
 </ul>
@@ -116,41 +114,204 @@
 <div id="content" role="main">
 <section id="module-sonification">
 <span id="sonification"></span><h1>sonification<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#module-sonification">¶</a></h1>
-<p>Data sonification tools.</p>
-<p>Map data to sound so it can be interpreted in an auditory manner.</p>
-<p>The chord and conversion machinery this package was built around now lives in
-the <code class="docutils literal notranslate"><span class="pre">tonal</span></code> package; <code class="docutils literal notranslate"><span class="pre">sonification</span></code> re-exports it so existing imports keep
-working:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sonification</span><span class="w"> </span><span class="kn">import</span> <span class="n">chords_to_wav</span><span class="p">,</span> <span class="n">convert</span><span class="p">,</span> <span class="n">register_chord_render</span>
-</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="nb">all</span><span class="p">(</span><span class="nb">callable</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="n">chords_to_wav</span><span class="p">,</span> <span class="n">convert</span><span class="p">,</span> <span class="n">register_chord_render</span><span class="p">))</span>
-</span><span id="line-3"><span class="go">True</span>
+<p>Data sonification: map data to sound so it can be heard.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">sonification</span><span class="w"> </span><span class="kn">import</span> <span class="n">sonify_dataframe</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">waveform</span><span class="p">,</span> <span class="n">sr</span> <span class="o">=</span> <span class="n">sonify_dataframe</span><span class="p">(</span>
+</span><span id="line-3"><span class="gp">... </span>    <span class="p">{</span><span class="s2">"p"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="s2">"d"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span> <span class="s2">"v"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span> <span class="s2">"p"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">,</span> <span class="s2">"v"</span>
+</span><span id="line-4"><span class="gp">... </span><span class="p">)</span>
+</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">sr</span>
+</span><span id="line-6"><span class="go">44100</span>
 </span></code></pre></div>
 </div>
-<p>Every re-exported name resolves to its <code class="docutils literal notranslate"><span class="pre">tonal</span></code> home:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">chords_to_wav</span><span class="o">.</span><span class="vm">__module__</span>
-</span><span id="line-2"><span class="go">'tonal.chords'</span>
-</span><span id="line-3"><span class="gp">&gt;&gt;&gt; </span><span class="n">register_chord_render</span><span class="o">.</span><span class="vm">__module__</span>
-</span><span id="line-4"><span class="go">'tonal.chords'</span>
-</span><span id="line-5"><span class="gp">&gt;&gt;&gt; </span><span class="n">convert</span><span class="o">.</span><span class="vm">__module__</span>
-</span><span id="line-6"><span class="go">'tonal.converters'</span>
+<p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">sonification</span></code> itself is light: the pipeline (and <code class="docutils literal notranslate"><span class="pre">numpy</span></code>) loads on
+first use of one of its names. See <a class="reference internal" href="sonification.dataframe.html#module-sonification.dataframe" title="sonification.dataframe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">sonification.dataframe</span></code></a>.</p>
+<p>The chord tools this package used to re-export (<code class="docutils literal notranslate"><span class="pre">chords_to_wav</span></code>,
+<code class="docutils literal notranslate"><span class="pre">register_chord_render</span></code>, <code class="docutils literal notranslate"><span class="pre">convert</span></code>) live in <code class="docutils literal notranslate"><span class="pre">tonal</span></code>; importing them from
+here still works when <code class="docutils literal notranslate"><span class="pre">tonal</span></code> (&gt;=0.0.27) is installed, with a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>.
+Import them from <code class="docutils literal notranslate"><span class="pre">tonal.chords</span></code> and <code class="docutils literal notranslate"><span class="pre">tonal.converters</span></code> instead.</p>
+<p class="rubric">Functions</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#sonification.sonify_dataframe" title="sonification.sonify_dataframe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sonify_dataframe</span></code></a>(table, pitch_col, ...[, ...])</p></td>
+<td><p>Sonify a table: normalise it, one tone per row, optionally write a WAV.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#sonification.normalize" title="sonification.normalize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize</span></code></a>(table)</p></td>
+<td><p>Min-max scale numeric columns; label-encode the others, then scale them.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#sonification.map_features_to_audio" title="sonification.map_features_to_audio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">map_features_to_audio</span></code></a>(columns, pitch_col, ...)</p></td>
+<td><p>Concatenate one tone per row.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#sonification.linear_frequency" title="sonification.linear_frequency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">linear_frequency</span></code></a>(pitch, *[, base, span])</p></td>
+<td><p>Map a pitch in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> to <code class="docutils literal notranslate"><span class="pre">base</span></code> .</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#sonification.stretch" title="sonification.stretch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stretch</span></code></a>(values, value_range)</p></td>
+<td><p>Map values in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> linearly onto <code class="docutils literal notranslate"><span class="pre">value_range</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#sonification.tone" title="sonification.tone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tone</span></code></a>(*, frequency, duration[, volume, ...])</p></td>
+<td><p>A sine tone of <code class="docutils literal notranslate"><span class="pre">duration</span></code> seconds at <code class="docutils literal notranslate"><span class="pre">frequency</span></code> Hz.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#sonification.to_int16" title="sonification.to_int16"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_int16</span></code></a>(waveform)</p></td>
+<td><p>Peak-normalise a float waveform to 16-bit PCM samples.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#sonification.write_wav" title="sonification.write_wav"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_wav</span></code></a>(waveform, sample_rate, filepath)</p></td>
+<td><p>Write a mono 16-bit WAV file (standard library only, no audio backend).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#sonification.play" title="sonification.play"><code class="xref py py-obj docutils literal notranslate"><span class="pre">play</span></code></a>(waveform, sample_rate, *[, wait])</p></td>
+<td><p>Play a waveform through the default output device (the <code class="docutils literal notranslate"><span class="pre">play</span></code> extra).</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.linear_frequency">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">linear_frequency</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pitch</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">440.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">440.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#linear_frequency"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.linear_frequency" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.linear_frequency'">¶</a></dt>
+<dd><p>Map a pitch in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> to <code class="docutils literal notranslate"><span class="pre">base</span></code> .. <code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">+</span> <span class="pre">span</span></code> Hz.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">linear_frequency</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span> <span class="n">linear_frequency</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">linear_frequency</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
+</span><span id="line-2"><span class="go">(440.0, 660.0, 880.0)</span>
 </span></code></pre></div>
 </div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.map_features_to_audio">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">map_features_to_audio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">columns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pitch_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">44100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_frequency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">linear_frequency&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">synth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tone&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#map_features_to_audio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.map_features_to_audio" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.map_features_to_audio'">¶</a></dt>
+<dd><p>Concatenate one tone per row.</p>
+<p>Pitch values go through <code class="docutils literal notranslate"><span class="pre">to_frequency</span></code> (pitch to Hz); durations are in
+seconds and volumes are amplitudes, used as given. <code class="docutils literal notranslate"><span class="pre">to_frequency</span></code> and
+<code class="docutils literal notranslate"><span class="pre">synth</span></code> (called with keyword arguments only, see <a class="reference internal" href="#sonification.tone" title="sonification.tone"><code class="xref py py-func docutils literal notranslate"><span class="pre">tone()</span></code></a>) are the
+seams: swap them for a musical scale or another timbre.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.normalize">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#normalize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.normalize" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.normalize'">¶</a></dt>
+<dd><p>Min-max scale numeric columns; label-encode the others, then scale them.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">(columns,</span> <span class="pre">encodings)</span></code>: <code class="docutils literal notranslate"><span class="pre">columns</span></code> maps each column name to its
+values in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>; <code class="docutils literal notranslate"><span class="pre">encodings</span></code> maps each encoded column to its labels,
+in code order (label <code class="docutils literal notranslate"><span class="pre">encodings[c][k]</span></code> became code <code class="docutils literal notranslate"><span class="pre">k</span></code>).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">cols</span><span class="p">,</span> <span class="n">enc</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">]})</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">cols</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-3"><span class="go">[0.0, 0.5, 1.0]</span>
+</span><span id="line-4"><span class="gp">&gt;&gt;&gt; </span><span class="n">enc</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">cols</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-5"><span class="go">(['a', 'b'], [1.0, 0.0, 1.0])</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.play">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">play</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">waveform</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">wait</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#play"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.play" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.play'">¶</a></dt>
+<dd><p>Play a waveform through the default output device (the <code class="docutils literal notranslate"><span class="pre">play</span></code> extra).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.sonify_dataframe">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">sonify_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pitch_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume_col</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">44100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filepath</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_frequency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">linear_frequency&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">0.5)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">1.0)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalizer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">normalize&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">synth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">tone&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#sonify_dataframe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.sonify_dataframe" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.sonify_dataframe'">¶</a></dt>
+<dd><p>Sonify a table: normalise it, one tone per row, optionally write a WAV.</p>
+<p><code class="docutils literal notranslate"><span class="pre">table</span></code> is a <code class="docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code> or any mapping of column name to values.
+After <code class="docutils literal notranslate"><span class="pre">normalizer</span></code> (to <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>), durations are stretched over
+<code class="docutils literal notranslate"><span class="pre">duration_range</span></code> seconds and volumes over <code class="docutils literal notranslate"><span class="pre">volume_range</span></code>.
+Returns <code class="docutils literal notranslate"><span class="pre">(waveform,</span> <span class="pre">sample_rate)</span></code>; with <code class="docutils literal notranslate"><span class="pre">filepath</span></code>, also writes it there.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>[<code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.stretch">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">stretch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_range</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#stretch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.stretch" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.stretch'">¶</a></dt>
+<dd><p>Map values in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> linearly onto <code class="docutils literal notranslate"><span class="pre">value_range</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">stretch</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-2"><span class="go">[0.0, 1.0, 2.0]</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.to_int16">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">to_int16</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">waveform</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#to_int16"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.to_int16" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.to_int16'">¶</a></dt>
+<dd><p>Peak-normalise a float waveform to 16-bit PCM samples.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">to_int16</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-2"><span class="go">[0, 16383, -32767]</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.tone">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">tone</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequency</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">volume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">44100</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_ignored</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#tone"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.tone" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.tone'">¶</a></dt>
+<dd><p>A sine tone of <code class="docutils literal notranslate"><span class="pre">duration</span></code> seconds at <code class="docutils literal notranslate"><span class="pre">frequency</span></code> Hz.</p>
+<p>A synth is called with keyword arguments only; it should accept <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>
+so that parameters added later (pan, timbre…) reach it without breaking it.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">w</span> <span class="o">=</span> <span class="n">tone</span><span class="p">(</span><span class="n">frequency</span><span class="o">=</span><span class="mi">440</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+</span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">&lt;=</span> <span class="mf">0.8</span>
+</span><span id="line-3"><span class="go">(500, True)</span>
+</span></code></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="sonification.write_wav">
+<span class="sig-prename descclassname"><span class="pre">sonification.</span></span><span class="sig-name descname"><span class="pre">write_wav</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">waveform</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filepath</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/sonification/dataframe.html#write_wav"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#sonification.write_wav" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#sonification.write_wav'">¶</a></dt>
+<dd><p>Write a mono 16-bit WAV file (standard library only, no audio backend).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" rel="nofollow noopener" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
 <p class="rubric">Modules</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="sonification.chords.html#module-sonification.chords" title="sonification.chords"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chords</span></code></a></p></td>
-<td><p>Tools for chords and chord progressions.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="sonification.converters.html#module-sonification.converters" title="sonification.converters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">converters</span></code></a></p></td>
-<td><p>Convert music into various formats.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="sonification.util.html#module-sonification.util" title="sonification.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
-<td><p>Utils for sonification.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="sonification.dataframe.html#module-sonification.dataframe" title="sonification.dataframe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dataframe</span></code></a></p></td>
+<td><p>Turn the rows of a table into a sequence of tones.</p></td>
 </tr>
 </tbody>
 </table>
 </section>
-</div></div>
+</div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
+<div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
+<ul>
+<li><a :data-current="activeSection === '#sonification.linear_frequency'" class="reference internal" href="#sonification.linear_frequency"><code class="docutils literal notranslate"><span class="pre">linear_frequency()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.map_features_to_audio'" class="reference internal" href="#sonification.map_features_to_audio"><code class="docutils literal notranslate"><span class="pre">map_features_to_audio()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.normalize'" class="reference internal" href="#sonification.normalize"><code class="docutils literal notranslate"><span class="pre">normalize()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.play'" class="reference internal" href="#sonification.play"><code class="docutils literal notranslate"><span class="pre">play()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.sonify_dataframe'" class="reference internal" href="#sonification.sonify_dataframe"><code class="docutils literal notranslate"><span class="pre">sonify_dataframe()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.stretch'" class="reference internal" href="#sonification.stretch"><code class="docutils literal notranslate"><span class="pre">stretch()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.to_int16'" class="reference internal" href="#sonification.to_int16"><code class="docutils literal notranslate"><span class="pre">to_int16()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.tone'" class="reference internal" href="#sonification.tone"><code class="docutils literal notranslate"><span class="pre">tone()</span></code></a></li>
+<li><a :data-current="activeSection === '#sonification.write_wav'" class="reference internal" href="#sonification.write_wav"><code class="docutils literal notranslate"><span class="pre">write_wav()</span></code></a></li>
+</ul>
+</div>
+</aside>
 </main>
 </div>
 </div><footer class="py-6 border-t border-border md:py-0">
@@ -161,7 +322,7 @@ working:</p>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=0c446633"></script>
+<script src="../_static/documentation_options.js?v=3bbcec59"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
