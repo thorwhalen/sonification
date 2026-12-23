@@ -1,8 +1,13 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T20:42:53.016921Z
-commit_sha,b5f8c96f91d7797b6ad57308a6c5b6f98c7a7bcc
-commit_message,Merge 8c2c5adfc0331519744e22cabcf5257c0afc470f into 984af0865e7be3071f47bebca421751b92502e24
+timestamp,2026-12-23T20:42:55.718342Z
+commit_sha,8c2c5adfc0331519744e22cabcf5257c0afc470f
+commit_message,"Raise on a missing value among equal values and among time spans
+
+A constant column was filled with zeros, its nan included, and numpy counts timedelta64
+as a number, so its NaT was never looked for.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,18
 metrics.umpyre_stats.num_classes,0
@@ -31,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.20814847946167
+collection_duration_seconds,0.9260749816894531
