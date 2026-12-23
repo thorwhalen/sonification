@@ -119,3 +119,38 @@ def test_dataframe_input_matches_mapping_input():
     from_df, _ = sonify_dataframe(pd.DataFrame(TABLE), "pitch", "duration", "volume")
     from_map, _ = sonify_dataframe(TABLE, "pitch", "duration", "volume")
     np.testing.assert_array_equal(from_df, from_map)
+
+
+@pytest.mark.parametrize("missing", [None, float("nan")])
+@pytest.mark.parametrize(
+    "values", [[2, 10, 9], [2.5, 10, 9], ["a", "b", "c"], [3, 3, 3], ["a", "a", "a"]]
+)
+def test_a_missing_value_raises_whatever_the_column_holds(values, missing):
+    table = dict(TABLE, pitch=[values[0], missing, *values[1:]])
+    with pytest.raises(ValueError, match="pitch.*missing"):
+        sonify_dataframe(table, "pitch", "duration", "volume")
+
+
+def test_numbers_next_to_a_missing_value_keep_their_order():
+    columns, encodings = normalize({"c": [2, None, 10], "d": ["b", None, "a"]})
+    assert columns["c"].tolist() == pytest.approx([0.0, np.nan, 1.0], nan_ok=True)
+    assert columns["d"].tolist() == pytest.approx([1.0, np.nan, 0.0], nan_ok=True)
+    assert list(encodings) == ["d"] and list(encodings["d"]) == ["a", "b"]
+
+
+def test_a_missing_value_in_a_dataframe_raises():
+    pd = pytest.importorskip("pandas")
+    columns = {
+        "nullable": pd.array([2, None, 10, 9], dtype="Int64"),
+        "text": ["a", None, "b", "c"],
+        "date": pd.to_datetime(["2020-01-01", None, "2020-01-03", "2020-01-02"]),
+        "delay": pd.to_timedelta(["1h", None, "5h", "3h"]),
+    }
+    table = pd.DataFrame({**TABLE, **columns})
+    for name in columns:
+        with pytest.raises(ValueError, match=f"{name}.*missing"):
+            sonify_dataframe(table, name, "duration", "volume")
+    normalized, _ = normalize(table.dropna())
+    assert normalized["nullable"].tolist() == pytest.approx([0, 1, 7 / 8])
+    assert normalized["date"].tolist() == pytest.approx([0, 1, 1 / 2])
+    assert normalized["delay"].tolist() == pytest.approx([0, 1, 1 / 2])
