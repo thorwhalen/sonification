@@ -204,12 +204,15 @@ seams: swap them for a musical scale or another timbre.</p>
 <dd><p>Min-max scale numeric columns; label-encode the others, then scale them.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">(columns,</span> <span class="pre">encodings)</span></code>: <code class="docutils literal notranslate"><span class="pre">columns</span></code> maps each column name to its
 values in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>; <code class="docutils literal notranslate"><span class="pre">encodings</span></code> maps each encoded column to its labels,
-in code order (label <code class="docutils literal notranslate"><span class="pre">encodings[c][k]</span></code> became code <code class="docutils literal notranslate"><span class="pre">k</span></code>).</p>
+in code order (label <code class="docutils literal notranslate"><span class="pre">encodings[c][k]</span></code> became code <code class="docutils literal notranslate"><span class="pre">k</span></code>). A missing value
+(None, nan) gets no label and stays nan.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="gp">&gt;&gt;&gt; </span><span class="n">cols</span><span class="p">,</span> <span class="n">enc</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">]})</span>
 </span><span id="line-2"><span class="gp">&gt;&gt;&gt; </span><span class="n">cols</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 </span><span id="line-3"><span class="go">[0.0, 0.5, 1.0]</span>
 </span><span id="line-4"><span class="gp">&gt;&gt;&gt; </span><span class="n">enc</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">cols</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 </span><span id="line-5"><span class="go">(['a', 'b'], [1.0, 0.0, 1.0])</span>
+</span><span id="line-6"><span class="gp">&gt;&gt;&gt; </span><span class="n">normalize</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">10</span><span class="p">]})[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"x"</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+</span><span id="line-7"><span class="go">[0.0, nan, 1.0]</span>
 </span></code></pre></div>
 </div>
 <dl class="field-list simple">
@@ -323,7 +326,7 @@ so that parameters added later (pan, timbre…) reach it without breaking it.</p
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=3bbcec59"></script>
+<script src="../_static/documentation_options.js?v=9fc46840"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

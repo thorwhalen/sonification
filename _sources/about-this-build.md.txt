@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-10 17:42 UTC** from commit <a href="https://github.com/thorwhalen/sonification/commit/984af0865e7be3071f47bebca421751b92502e24"><code>984af08</code></a> on branch <code>main</code>, for **sonification 0.0.12** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 20:48 UTC** from commit <a href="https://github.com/thorwhalen/sonification/commit/5bab2f38cdfbad51a1d0fa857621dc7b9c78d89c"><code>5bab2f3</code></a> on branch <code>main</code>, for **sonification 0.0.13** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.12) is ahead of the latest release on PyPI (0.0.11): these docs describe unreleased code.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/sonification/commit/984af0865e7be3071f47bebca421751b92502e24"><code>984af0865e7be3071f47bebca421751b92502e24</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/sonification/commit/5bab2f38cdfbad51a1d0fa857621dc7b9c78d89c"><code>5bab2f38cdfbad51a1d0fa857621dc7b9c78d89c</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.0.12</code> |
+| Tags at this commit | <code>0.0.13</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/sonification</code> |
 
@@ -28,15 +26,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/sonification</code> |
-| Run | <a href="https://github.com/thorwhalen/sonification/actions/runs/48606950665">48606950665</a> |
+| Run | <a href="https://github.com/thorwhalen/sonification/actions/runs/51434319324">51434319324</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>233bd6f5e12a3bb496d26a189c2c1a36757ba851</code> (in the history of the built commit) |
+| Event commit | <code>2735d3170458b90ff9f6b52a883759eb5794725b</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.26 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/sonification/0.0.11/">0.0.11</a>, older than the documented version (0.0.12).
+Latest release: <a href="https://pypi.org/project/sonification/0.0.13/">0.0.13</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/sonification && cd sonification
-git checkout 984af0865e7be3071f47bebca421751b92502e24
-pip install "epythet==0.2.26"
+git checkout 5bab2f38cdfbad51a1d0fa857621dc7b9c78d89c
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

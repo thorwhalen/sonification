@@ -42,7 +42,7 @@ Only `numpy` is required; playing sound needs the `play` extra
 | [`tone`](#sonification.dataframe.tone)(\*, frequency, duration[, volume, ...])   | A sine tone of `duration` seconds at `frequency` Hz.                     |
 | [`write_wav`](#sonification.dataframe.write_wav)(waveform, sample_rate, filepath)     | Write a mono 16-bit WAV file (standard library only, no audio backend).  |
 
-### sonification.dataframe.linear_frequency(pitch, , base=440.0, span=440.0)
+### sonification.dataframe.linear_frequency(pitch, `*`, base=440.0, span=440.0)
 
 Map a pitch in `[0, 1]` to `base` .. `base + span` Hz.
 
@@ -72,7 +72,8 @@ Min-max scale numeric columns; label-encode the others, then scale them.
 
 Returns `(columns, encodings)`: `columns` maps each column name to its
 values in `[0, 1]`; `encodings` maps each encoded column to its labels,
-in code order (label `encodings[c][k]` became code `k`).
+in code order (label `encodings[c][k]` became code `k`). A missing value
+(None, nan) gets no label and stays nan.
 
 ```pycon
 >>> cols, enc = normalize({"x": [10, 20, 30], "kind": ["b", "a", "b"]})
@@ -80,12 +81,14 @@ in code order (label `encodings[c][k]` became code `k`).
 [0.0, 0.5, 1.0]
 >>> enc["kind"].tolist(), cols["kind"].tolist()
 (['a', 'b'], [1.0, 0.0, 1.0])
+>>> normalize({"x": [2, None, 10]})[0]["x"].tolist()
+[0.0, nan, 1.0]
 ```
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any), `ndarray`], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any), `ndarray`]]
 
-### sonification.dataframe.play(waveform, sample_rate, , wait=True)
+### sonification.dataframe.play(waveform, sample_rate, `*`, wait=True)
 
 Play a waveform through the default output device (the `play` extra).
 
@@ -128,7 +131,7 @@ Peak-normalise a float waveform to 16-bit PCM samples.
 * **Return type:**
   `ndarray`
 
-### sonification.dataframe.tone(, frequency, duration, volume=1.0, sample_rate=44100, \*\*\_ignored)
+### sonification.dataframe.tone(`*`, frequency, duration, volume=1.0, sample_rate=44100, \*\*\_ignored)
 
 A sine tone of `duration` seconds at `frequency` Hz.
 

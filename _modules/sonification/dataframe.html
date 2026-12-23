@@ -193,251 +193,290 @@
 </span><span id="line-30">
 </span><span id="line-31"><span class="kn">import</span><span class="w"> </span><span class="nn">wave</span>
 </span><span id="line-32"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span>
-</span><span id="line-33"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
-</span><span id="line-34">
-</span><span id="line-35"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="line-36">
-</span><span id="line-37"><span class="n">DFLT_SAMPLE_RATE</span> <span class="o">=</span> <span class="mi">44100</span>
-</span><span id="line-38"><span class="n">DFLT_BASE_FREQUENCY</span> <span class="o">=</span> <span class="mf">440.0</span>
-</span><span id="line-39"><span class="n">DFLT_FREQUENCY_SPAN</span> <span class="o">=</span> <span class="mf">440.0</span>
-</span><span id="line-40"><span class="n">DFLT_DURATION_RANGE</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># seconds</span>
-</span><span id="line-41"><span class="n">DFLT_VOLUME_RANGE</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># amplitude, so the quietest row is still heard</span>
-</span><span id="line-42"><span class="n">_INT16_MAX</span> <span class="o">=</span> <span class="mi">32767</span>
-</span><span id="line-43">
+</span><span id="line-33"><span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Real</span>
+</span><span id="line-34"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span id="line-35">
+</span><span id="line-36"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="line-37">
+</span><span id="line-38"><span class="n">DFLT_SAMPLE_RATE</span> <span class="o">=</span> <span class="mi">44100</span>
+</span><span id="line-39"><span class="n">DFLT_BASE_FREQUENCY</span> <span class="o">=</span> <span class="mf">440.0</span>
+</span><span id="line-40"><span class="n">DFLT_FREQUENCY_SPAN</span> <span class="o">=</span> <span class="mf">440.0</span>
+</span><span id="line-41"><span class="n">DFLT_DURATION_RANGE</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># seconds</span>
+</span><span id="line-42"><span class="n">DFLT_VOLUME_RANGE</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># amplitude, so the quietest row is still heard</span>
+</span><span id="line-43"><span class="n">_INT16_MAX</span> <span class="o">=</span> <span class="mi">32767</span>
 </span><span id="line-44">
-</span><span id="line-45"><span class="k">def</span><span class="w"> </span><span class="nf">_column_items</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
-</span><span id="line-46"><span class="w">    </span><span class="sd">"""The (name, values) pairs of a DataFrame or a mapping of sequences."""</span>
-</span><span id="line-47">    <span class="k">return</span> <span class="p">[(</span><span class="n">name</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span id="line-45">
+</span><span id="line-46"><span class="k">def</span><span class="w"> </span><span class="nf">_column_items</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
+</span><span id="line-47"><span class="w">    </span><span class="sd">"""The (name, values) pairs of a DataFrame or a mapping of sequences."""</span>
 </span><span id="line-48">
-</span><span id="line-49">
-</span><span id="line-50"><span class="k">def</span><span class="w"> </span><span class="nf">_min_max</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-51"><span class="w">    </span><span class="sd">"""Scale to ``[0, 1]``; a constant column becomes all zeros."""</span>
-</span><span id="line-52">    <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
-</span><span id="line-53">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-54">        <span class="k">return</span> <span class="n">values</span>
-</span><span id="line-55">    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-</span><span id="line-56">    <span class="k">if</span> <span class="n">hi</span> <span class="o">==</span> <span class="n">lo</span><span class="p">:</span>
-</span><span id="line-57">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-</span><span id="line-58">    <span class="k">return</span> <span class="p">(</span><span class="n">values</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span>
-</span><span id="line-59">
-</span><span id="line-60">
+</span><span id="line-49">    <span class="k">def</span><span class="w"> </span><span class="nf">_as_array</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+</span><span id="line-50">        <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span id="line-51">        <span class="k">if</span> <span class="n">array</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="s2">"SU"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+</span><span id="line-52">            <span class="c1"># numpy wrote every value as text; a float nan among them must stay one</span>
+</span><span id="line-53">            <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+</span><span id="line-54">        <span class="k">return</span> <span class="n">array</span>
+</span><span id="line-55">
+</span><span id="line-56">    <span class="k">return</span> <span class="p">[(</span><span class="n">name</span><span class="p">,</span> <span class="n">_as_array</span><span class="p">(</span><span class="n">values</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span id="line-57">
+</span><span id="line-58">
+</span><span id="line-59"><span class="k">def</span><span class="w"> </span><span class="nf">_missing</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-60"><span class="w">    </span><span class="sd">"""Where ``values`` has no value: None, nan, NaT or pandas' NA.</span>
+</span><span id="line-61">
+</span><span id="line-62"><span class="sd">    &gt;&gt;&gt; _missing(np.array([2, None, float("nan"), "a"], dtype=object)).tolist()</span>
+</span><span id="line-63"><span class="sd">    [False, True, True, False]</span>
+</span><span id="line-64"><span class="sd">    """</span>
+</span><span id="line-65">
+</span><span id="line-66">    <span class="k">def</span><span class="w"> </span><span class="nf">_is_missing</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-67">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-68">            <span class="k">return</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span> <span class="o">!=</span> <span class="n">value</span><span class="p">)</span>
+</span><span id="line-69">        <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>  <span class="c1"># pandas.NA is neither equal to itself nor different</span>
+</span><span id="line-70">            <span class="k">return</span> <span class="kc">True</span>
+</span><span id="line-71">
+</span><span id="line-72">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="s2">"OmM"</span><span class="p">:</span>
+</span><span id="line-73">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">_is_missing</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">values</span><span class="o">.</span><span class="n">flat</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span>
+</span><span id="line-74">            <span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+</span><span id="line-75">        <span class="p">)</span>
+</span><span id="line-76">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+</span><span id="line-77">
+</span><span id="line-78">
+</span><span id="line-79"><span class="k">def</span><span class="w"> </span><span class="nf">_min_max</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-80"><span class="w">    </span><span class="sd">"""Scale to ``[0, 1]``; a constant column becomes all zeros. Missing values are nan."""</span>
+</span><span id="line-81">    <span class="n">missing</span> <span class="o">=</span> <span class="n">_missing</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span id="line-82">    <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+</span><span id="line-83">    <span class="n">values</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+</span><span id="line-84">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-85">        <span class="k">return</span> <span class="n">values</span>
+</span><span id="line-86">    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span id="line-87">    <span class="k">if</span> <span class="n">hi</span> <span class="o">==</span> <span class="n">lo</span><span class="p">:</span>
+</span><span id="line-88">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</span><span id="line-89">    <span class="k">return</span> <span class="p">(</span><span class="n">values</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span>
+</span><span id="line-90">
+</span><span id="line-91">
 <div class="viewcode-block" id="normalize">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.normalize">[docs]</a>
-</span><span id="line-61"><span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
-</span><span id="line-62"><span class="w">    </span><span class="sd">"""Min-max scale numeric columns; label-encode the others, then scale them.</span>
-</span><span id="line-63">
-</span><span id="line-64"><span class="sd">    Returns ``(columns, encodings)``: ``columns`` maps each column name to its</span>
-</span><span id="line-65"><span class="sd">    values in ``[0, 1]``; ``encodings`` maps each encoded column to its labels,</span>
-</span><span id="line-66"><span class="sd">    in code order (label ``encodings[c][k]`` became code ``k``).</span>
-</span><span id="line-67">
-</span><span id="line-68"><span class="sd">    &gt;&gt;&gt; cols, enc = normalize({"x": [10, 20, 30], "kind": ["b", "a", "b"]})</span>
-</span><span id="line-69"><span class="sd">    &gt;&gt;&gt; cols["x"].tolist()</span>
-</span><span id="line-70"><span class="sd">    [0.0, 0.5, 1.0]</span>
-</span><span id="line-71"><span class="sd">    &gt;&gt;&gt; enc["kind"].tolist(), cols["kind"].tolist()</span>
-</span><span id="line-72"><span class="sd">    (['a', 'b'], [1.0, 0.0, 1.0])</span>
-</span><span id="line-73"><span class="sd">    """</span>
-</span><span id="line-74">    <span class="n">columns</span><span class="p">,</span> <span class="n">encodings</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
-</span><span id="line-75">    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">_column_items</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
-</span><span id="line-76">        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">)</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="line-77">            <span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_min_max</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-</span><span id="line-78">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-79">            <span class="n">labels</span><span class="p">,</span> <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-80">            <span class="n">encodings</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span>
-</span><span id="line-81">            <span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_min_max</span><span class="p">(</span><span class="n">codes</span><span class="p">)</span>
-</span><span id="line-82">    <span class="k">return</span> <span class="n">columns</span><span class="p">,</span> <span class="n">encodings</span></div>
+</span><span id="line-92"><span class="k">def</span><span class="w"> </span><span class="nf">normalize</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]:</span>
+</span><span id="line-93"><span class="w">    </span><span class="sd">"""Min-max scale numeric columns; label-encode the others, then scale them.</span>
+</span><span id="line-94">
+</span><span id="line-95"><span class="sd">    Returns ``(columns, encodings)``: ``columns`` maps each column name to its</span>
+</span><span id="line-96"><span class="sd">    values in ``[0, 1]``; ``encodings`` maps each encoded column to its labels,</span>
+</span><span id="line-97"><span class="sd">    in code order (label ``encodings[c][k]`` became code ``k``). A missing value</span>
+</span><span id="line-98"><span class="sd">    (None, nan) gets no label and stays nan.</span>
+</span><span id="line-99">
+</span><span id="line-100"><span class="sd">    &gt;&gt;&gt; cols, enc = normalize({"x": [10, 20, 30], "kind": ["b", "a", "b"]})</span>
+</span><span id="line-101"><span class="sd">    &gt;&gt;&gt; cols["x"].tolist()</span>
+</span><span id="line-102"><span class="sd">    [0.0, 0.5, 1.0]</span>
+</span><span id="line-103"><span class="sd">    &gt;&gt;&gt; enc["kind"].tolist(), cols["kind"].tolist()</span>
+</span><span id="line-104"><span class="sd">    (['a', 'b'], [1.0, 0.0, 1.0])</span>
+</span><span id="line-105"><span class="sd">    &gt;&gt;&gt; normalize({"x": [2, None, 10]})[0]["x"].tolist()</span>
+</span><span id="line-106"><span class="sd">    [0.0, nan, 1.0]</span>
+</span><span id="line-107"><span class="sd">    """</span>
+</span><span id="line-108">    <span class="n">columns</span><span class="p">,</span> <span class="n">encodings</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+</span><span id="line-109">    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">_column_items</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
+</span><span id="line-110">        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">)</span> <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-111">            <span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_min_max</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span id="line-112">            <span class="k">continue</span>
+</span><span id="line-113">        <span class="n">present</span> <span class="o">=</span> <span class="o">~</span><span class="n">_missing</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span id="line-114">        <span class="n">numbers</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">present</span><span class="p">]</span>
+</span><span id="line-115">        <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="nb">object</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">numbers</span><span class="p">):</span>
+</span><span id="line-116">            <span class="n">labels</span><span class="p">,</span> <span class="n">numbers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">numbers</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">),</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-117">            <span class="n">encodings</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span>
+</span><span id="line-118">        <span class="n">filled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span id="line-119">        <span class="n">filled</span><span class="p">[</span><span class="n">present</span><span class="p">]</span> <span class="o">=</span> <span class="n">numbers</span>
+</span><span id="line-120">        <span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_min_max</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
+</span><span id="line-121">    <span class="k">return</span> <span class="n">columns</span><span class="p">,</span> <span class="n">encodings</span></div>
 
-</span><span id="line-83">
-</span><span id="line-84">
+</span><span id="line-122">
+</span><span id="line-123">
 <div class="viewcode-block" id="stretch">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.stretch">[docs]</a>
-</span><span id="line-85"><span class="k">def</span><span class="w"> </span><span class="nf">stretch</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">value_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-86"><span class="w">    </span><span class="sd">"""Map values in ``[0, 1]`` linearly onto ``value_range``.</span>
-</span><span id="line-87">
-</span><span id="line-88"><span class="sd">    &gt;&gt;&gt; stretch([0, 0.5, 1], (0, 2)).tolist()</span>
-</span><span id="line-89"><span class="sd">    [0.0, 1.0, 2.0]</span>
-</span><span id="line-90"><span class="sd">    """</span>
-</span><span id="line-91">    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">value_range</span>
-</span><span id="line-92">    <span class="k">return</span> <span class="n">lo</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span></div>
+</span><span id="line-124"><span class="k">def</span><span class="w"> </span><span class="nf">stretch</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">value_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-125"><span class="w">    </span><span class="sd">"""Map values in ``[0, 1]`` linearly onto ``value_range``.</span>
+</span><span id="line-126">
+</span><span id="line-127"><span class="sd">    &gt;&gt;&gt; stretch([0, 0.5, 1], (0, 2)).tolist()</span>
+</span><span id="line-128"><span class="sd">    [0.0, 1.0, 2.0]</span>
+</span><span id="line-129"><span class="sd">    """</span>
+</span><span id="line-130">    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">value_range</span>
+</span><span id="line-131">    <span class="k">return</span> <span class="n">lo</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span></div>
 
-</span><span id="line-93">
-</span><span id="line-94">
+</span><span id="line-132">
+</span><span id="line-133">
 <div class="viewcode-block" id="linear_frequency">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.linear_frequency">[docs]</a>
-</span><span id="line-95"><span class="k">def</span><span class="w"> </span><span class="nf">linear_frequency</span><span class="p">(</span>
-</span><span id="line-96">    <span class="n">pitch</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-</span><span id="line-97">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-98">    <span class="n">base</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_BASE_FREQUENCY</span><span class="p">,</span>
-</span><span id="line-99">    <span class="n">span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_FREQUENCY_SPAN</span><span class="p">,</span>
-</span><span id="line-100"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span id="line-101"><span class="w">    </span><span class="sd">"""Map a pitch in ``[0, 1]`` to ``base`` .. ``base + span`` Hz.</span>
-</span><span id="line-102">
-</span><span id="line-103"><span class="sd">    &gt;&gt;&gt; linear_frequency(0.0), linear_frequency(0.5), linear_frequency(1.0)</span>
-</span><span id="line-104"><span class="sd">    (440.0, 660.0, 880.0)</span>
-</span><span id="line-105"><span class="sd">    """</span>
-</span><span id="line-106">    <span class="k">return</span> <span class="n">base</span> <span class="o">+</span> <span class="n">pitch</span> <span class="o">*</span> <span class="n">span</span></div>
+</span><span id="line-134"><span class="k">def</span><span class="w"> </span><span class="nf">linear_frequency</span><span class="p">(</span>
+</span><span id="line-135">    <span class="n">pitch</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-136">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-137">    <span class="n">base</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_BASE_FREQUENCY</span><span class="p">,</span>
+</span><span id="line-138">    <span class="n">span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_FREQUENCY_SPAN</span><span class="p">,</span>
+</span><span id="line-139"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-140"><span class="w">    </span><span class="sd">"""Map a pitch in ``[0, 1]`` to ``base`` .. ``base + span`` Hz.</span>
+</span><span id="line-141">
+</span><span id="line-142"><span class="sd">    &gt;&gt;&gt; linear_frequency(0.0), linear_frequency(0.5), linear_frequency(1.0)</span>
+</span><span id="line-143"><span class="sd">    (440.0, 660.0, 880.0)</span>
+</span><span id="line-144"><span class="sd">    """</span>
+</span><span id="line-145">    <span class="k">return</span> <span class="n">base</span> <span class="o">+</span> <span class="n">pitch</span> <span class="o">*</span> <span class="n">span</span></div>
 
-</span><span id="line-107">
-</span><span id="line-108">
+</span><span id="line-146">
+</span><span id="line-147">
 <div class="viewcode-block" id="tone">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.tone">[docs]</a>
-</span><span id="line-109"><span class="k">def</span><span class="w"> </span><span class="nf">tone</span><span class="p">(</span>
-</span><span id="line-110">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-111">    <span class="n">frequency</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-</span><span id="line-112">    <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
-</span><span id="line-113">    <span class="n">volume</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
-</span><span id="line-114">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
-</span><span id="line-115">    <span class="o">**</span><span class="n">_ignored</span><span class="p">,</span>
-</span><span id="line-116"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-117"><span class="w">    </span><span class="sd">"""A sine tone of ``duration`` seconds at ``frequency`` Hz.</span>
-</span><span id="line-118">
-</span><span id="line-119"><span class="sd">    A synth is called with keyword arguments only; it should accept ``**kwargs``</span>
-</span><span id="line-120"><span class="sd">    so that parameters added later (pan, timbre...) reach it without breaking it.</span>
-</span><span id="line-121">
-</span><span id="line-122"><span class="sd">    &gt;&gt;&gt; w = tone(frequency=440, duration=0.5, volume=0.8, sample_rate=1000)</span>
-</span><span id="line-123"><span class="sd">    &gt;&gt;&gt; len(w), float(abs(w).max()) &lt;= 0.8</span>
-</span><span id="line-124"><span class="sd">    (500, True)</span>
-</span><span id="line-125"><span class="sd">    """</span>
-</span><span id="line-126">    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="o">*</span> <span class="n">duration</span><span class="p">),</span> <span class="n">endpoint</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span id="line-127">    <span class="k">return</span> <span class="n">volume</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">frequency</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span></div>
+</span><span id="line-148"><span class="k">def</span><span class="w"> </span><span class="nf">tone</span><span class="p">(</span>
+</span><span id="line-149">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-150">    <span class="n">frequency</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-151">    <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="line-152">    <span class="n">volume</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+</span><span id="line-153">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
+</span><span id="line-154">    <span class="o">**</span><span class="n">_ignored</span><span class="p">,</span>
+</span><span id="line-155"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-156"><span class="w">    </span><span class="sd">"""A sine tone of ``duration`` seconds at ``frequency`` Hz.</span>
+</span><span id="line-157">
+</span><span id="line-158"><span class="sd">    A synth is called with keyword arguments only; it should accept ``**kwargs``</span>
+</span><span id="line-159"><span class="sd">    so that parameters added later (pan, timbre...) reach it without breaking it.</span>
+</span><span id="line-160">
+</span><span id="line-161"><span class="sd">    &gt;&gt;&gt; w = tone(frequency=440, duration=0.5, volume=0.8, sample_rate=1000)</span>
+</span><span id="line-162"><span class="sd">    &gt;&gt;&gt; len(w), float(abs(w).max()) &lt;= 0.8</span>
+</span><span id="line-163"><span class="sd">    (500, True)</span>
+</span><span id="line-164"><span class="sd">    """</span>
+</span><span id="line-165">    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sample_rate</span> <span class="o">*</span> <span class="n">duration</span><span class="p">),</span> <span class="n">endpoint</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="line-166">    <span class="k">return</span> <span class="n">volume</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">frequency</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span></div>
 
-</span><span id="line-128">
-</span><span id="line-129">
-</span><span id="line-130"><span class="k">def</span><span class="w"> </span><span class="nf">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-131"><span class="w">    </span><span class="sd">"""The column ``name`` as floats, with a clear error if it is unusable."""</span>
-</span><span id="line-132">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
-</span><span id="line-133">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; columns are </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-134">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-</span><span id="line-135">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="line-136">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> must be one-dimensional"</span><span class="p">)</span>
-</span><span id="line-137">    <span class="k">if</span> <span class="n">length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">!=</span> <span class="n">length</span><span class="p">:</span>
-</span><span id="line-138">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows, expected </span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-139">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)):</span>
-</span><span id="line-140">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-141">            <span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has missing or infinite values; "</span>
-</span><span id="line-142">            <span class="s2">"drop or fill them first (e.g. df.dropna())"</span>
-</span><span id="line-143">        <span class="p">)</span>
-</span><span id="line-144">    <span class="k">return</span> <span class="n">values</span>
-</span><span id="line-145">
-</span><span id="line-146">
+</span><span id="line-167">
+</span><span id="line-168">
+</span><span id="line-169"><span class="k">def</span><span class="w"> </span><span class="nf">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">length</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-170"><span class="w">    </span><span class="sd">"""The column ``name`` as floats, with a clear error if it is unusable."""</span>
+</span><span id="line-171">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+</span><span id="line-172">        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; columns are </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-173">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span id="line-174">    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="line-175">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> must be one-dimensional"</span><span class="p">)</span>
+</span><span id="line-176">    <span class="k">if</span> <span class="n">length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">!=</span> <span class="n">length</span><span class="p">:</span>
+</span><span id="line-177">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows, expected </span><span class="si">{</span><span class="n">length</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-178">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)):</span>
+</span><span id="line-179">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-180">            <span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> has missing or infinite values; "</span>
+</span><span id="line-181">            <span class="s2">"drop or fill them first (e.g. df.dropna())"</span>
+</span><span id="line-182">        <span class="p">)</span>
+</span><span id="line-183">    <span class="k">return</span> <span class="n">values</span>
+</span><span id="line-184">
+</span><span id="line-185">
 <div class="viewcode-block" id="map_features_to_audio">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.map_features_to_audio">[docs]</a>
-</span><span id="line-147"><span class="k">def</span><span class="w"> </span><span class="nf">map_features_to_audio</span><span class="p">(</span>
-</span><span id="line-148">    <span class="n">columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
-</span><span id="line-149">    <span class="n">pitch_col</span><span class="p">,</span>
-</span><span id="line-150">    <span class="n">duration_col</span><span class="p">,</span>
-</span><span id="line-151">    <span class="n">volume_col</span><span class="p">,</span>
-</span><span id="line-152">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-153">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
-</span><span id="line-154">    <span class="n">to_frequency</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">linear_frequency</span><span class="p">,</span>
-</span><span id="line-155">    <span class="n">synth</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">tone</span><span class="p">,</span>
-</span><span id="line-156"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-157"><span class="w">    </span><span class="sd">"""Concatenate one tone per row.</span>
-</span><span id="line-158">
-</span><span id="line-159"><span class="sd">    Pitch values go through ``to_frequency`` (pitch to Hz); durations are in</span>
-</span><span id="line-160"><span class="sd">    seconds and volumes are amplitudes, used as given. ``to_frequency`` and</span>
-</span><span id="line-161"><span class="sd">    ``synth`` (called with keyword arguments only, see :func:`tone`) are the</span>
-</span><span id="line-162"><span class="sd">    seams: swap them for a musical scale or another timbre.</span>
-</span><span id="line-163"><span class="sd">    """</span>
-</span><span id="line-164">    <span class="n">pitches</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">pitch_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-</span><span id="line-165">    <span class="n">durations</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">duration_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">pitches</span><span class="p">))</span>
-</span><span id="line-166">    <span class="n">volumes</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">volume_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">pitches</span><span class="p">))</span>
-</span><span id="line-167">    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">durations</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
-</span><span id="line-168">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">duration_col</span><span class="si">!r}</span><span class="s2"> has negative durations"</span><span class="p">)</span>
-</span><span id="line-169">    <span class="n">waves</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-170">        <span class="n">synth</span><span class="p">(</span><span class="n">frequency</span><span class="o">=</span><span class="n">to_frequency</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="n">v</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-171">        <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pitches</span><span class="p">,</span> <span class="n">durations</span><span class="p">,</span> <span class="n">volumes</span><span class="p">)</span>
-</span><span id="line-172">    <span class="p">]</span>
-</span><span id="line-173">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span> <span class="k">if</span> <span class="n">waves</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([])</span></div>
-
-</span><span id="line-174">
-</span><span id="line-175">
-<div class="viewcode-block" id="to_int16">
-<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.to_int16">[docs]</a>
-</span><span id="line-176"><span class="k">def</span><span class="w"> </span><span class="nf">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-</span><span id="line-177"><span class="w">    </span><span class="sd">"""Peak-normalise a float waveform to 16-bit PCM samples.</span>
-</span><span id="line-178">
-</span><span id="line-179"><span class="sd">    &gt;&gt;&gt; to_int16(np.array([0.0, 0.5, -1.0])).tolist()</span>
-</span><span id="line-180"><span class="sd">    [0, 16383, -32767]</span>
-</span><span id="line-181"><span class="sd">    """</span>
-</span><span id="line-182">    <span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-</span><span id="line-183">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">waveform</span><span class="p">)):</span>
-</span><span id="line-184">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"waveform has missing or infinite samples"</span><span class="p">)</span>
-</span><span id="line-185">    <span class="n">peak</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">waveform</span><span class="p">))</span> <span class="k">if</span> <span class="n">waveform</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
-</span><span id="line-186">    <span class="k">if</span> <span class="n">peak</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-187">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">waveform</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
-</span><span id="line-188">    <span class="k">return</span> <span class="p">(</span><span class="n">waveform</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">*</span> <span class="n">_INT16_MAX</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span></div>
-
-</span><span id="line-189">
-</span><span id="line-190">
-<div class="viewcode-block" id="write_wav">
-<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.write_wav">[docs]</a>
-</span><span id="line-191"><span class="k">def</span><span class="w"> </span><span class="nf">write_wav</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-192"><span class="w">    </span><span class="sd">"""Write a mono 16-bit WAV file (standard library only, no audio backend)."""</span>
-</span><span id="line-193">    <span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">filepath</span><span class="p">),</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span id="line-194">        <span class="n">f</span><span class="o">.</span><span class="n">setnchannels</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="line-195">        <span class="n">f</span><span class="o">.</span><span class="n">setsampwidth</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-</span><span id="line-196">        <span class="n">f</span><span class="o">.</span><span class="n">setframerate</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-197">        <span class="n">f</span><span class="o">.</span><span class="n">writeframes</span><span class="p">(</span><span class="n">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span></div>
-
-</span><span id="line-198">
-</span><span id="line-199">
-<div class="viewcode-block" id="play">
-<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.play">[docs]</a>
-</span><span id="line-200"><span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-201"><span class="w">    </span><span class="sd">"""Play a waveform through the default output device (the ``play`` extra)."""</span>
-</span><span id="line-202">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-203">        <span class="kn">import</span><span class="w"> </span><span class="nn">sounddevice</span>
-</span><span id="line-204">    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span id="line-205">        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-</span><span id="line-206">            <span class="s2">"Playing sound needs the 'sounddevice' package: "</span>
-</span><span id="line-207">            <span class="s2">"pip install 'sonification[play]'. "</span>
-</span><span id="line-208">            <span class="s2">"Or write a file with write_wav(...) and play it with any player."</span>
-</span><span id="line-209">        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-</span><span id="line-210">    <span class="n">sounddevice</span><span class="o">.</span><span class="n">play</span><span class="p">(</span><span class="n">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">),</span> <span class="n">sample_rate</span><span class="p">)</span>
-</span><span id="line-211">    <span class="k">if</span> <span class="n">wait</span><span class="p">:</span>
-</span><span id="line-212">        <span class="n">sounddevice</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span></div>
+</span><span id="line-186"><span class="k">def</span><span class="w"> </span><span class="nf">map_features_to_audio</span><span class="p">(</span>
+</span><span id="line-187">    <span class="n">columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+</span><span id="line-188">    <span class="n">pitch_col</span><span class="p">,</span>
+</span><span id="line-189">    <span class="n">duration_col</span><span class="p">,</span>
+</span><span id="line-190">    <span class="n">volume_col</span><span class="p">,</span>
+</span><span id="line-191">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-192">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
+</span><span id="line-193">    <span class="n">to_frequency</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">linear_frequency</span><span class="p">,</span>
+</span><span id="line-194">    <span class="n">synth</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">tone</span><span class="p">,</span>
+</span><span id="line-195"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-196"><span class="w">    </span><span class="sd">"""Concatenate one tone per row.</span>
+</span><span id="line-197">
+</span><span id="line-198"><span class="sd">    Pitch values go through ``to_frequency`` (pitch to Hz); durations are in</span>
+</span><span id="line-199"><span class="sd">    seconds and volumes are amplitudes, used as given. ``to_frequency`` and</span>
+</span><span id="line-200"><span class="sd">    ``synth`` (called with keyword arguments only, see :func:`tone`) are the</span>
+</span><span id="line-201"><span class="sd">    seams: swap them for a musical scale or another timbre.</span>
+</span><span id="line-202"><span class="sd">    """</span>
+</span><span id="line-203">    <span class="n">pitches</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">pitch_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span id="line-204">    <span class="n">durations</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">duration_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">pitches</span><span class="p">))</span>
+</span><span id="line-205">    <span class="n">volumes</span> <span class="o">=</span> <span class="n">_checked_column</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">volume_col</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">pitches</span><span class="p">))</span>
+</span><span id="line-206">    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">durations</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+</span><span id="line-207">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"column </span><span class="si">{</span><span class="n">duration_col</span><span class="si">!r}</span><span class="s2"> has negative durations"</span><span class="p">)</span>
+</span><span id="line-208">    <span class="n">waves</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-209">        <span class="n">synth</span><span class="p">(</span><span class="n">frequency</span><span class="o">=</span><span class="n">to_frequency</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">volume</span><span class="o">=</span><span class="n">v</span><span class="p">,</span> <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">)</span>
+</span><span id="line-210">        <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">d</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pitches</span><span class="p">,</span> <span class="n">durations</span><span class="p">,</span> <span class="n">volumes</span><span class="p">)</span>
+</span><span id="line-211">    <span class="p">]</span>
+</span><span id="line-212">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">waves</span><span class="p">)</span> <span class="k">if</span> <span class="n">waves</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([])</span></div>
 
 </span><span id="line-213">
 </span><span id="line-214">
+<div class="viewcode-block" id="to_int16">
+<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.to_int16">[docs]</a>
+</span><span id="line-215"><span class="k">def</span><span class="w"> </span><span class="nf">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span id="line-216"><span class="w">    </span><span class="sd">"""Peak-normalise a float waveform to 16-bit PCM samples.</span>
+</span><span id="line-217">
+</span><span id="line-218"><span class="sd">    &gt;&gt;&gt; to_int16(np.array([0.0, 0.5, -1.0])).tolist()</span>
+</span><span id="line-219"><span class="sd">    [0, 16383, -32767]</span>
+</span><span id="line-220"><span class="sd">    """</span>
+</span><span id="line-221">    <span class="n">waveform</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span id="line-222">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">waveform</span><span class="p">)):</span>
+</span><span id="line-223">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"waveform has missing or infinite samples"</span><span class="p">)</span>
+</span><span id="line-224">    <span class="n">peak</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">waveform</span><span class="p">))</span> <span class="k">if</span> <span class="n">waveform</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
+</span><span id="line-225">    <span class="k">if</span> <span class="n">peak</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-226">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">waveform</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+</span><span id="line-227">    <span class="k">return</span> <span class="p">(</span><span class="n">waveform</span> <span class="o">/</span> <span class="n">peak</span> <span class="o">*</span> <span class="n">_INT16_MAX</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span></div>
+
+</span><span id="line-228">
+</span><span id="line-229">
+<div class="viewcode-block" id="write_wav">
+<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.write_wav">[docs]</a>
+</span><span id="line-230"><span class="k">def</span><span class="w"> </span><span class="nf">write_wav</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-231"><span class="w">    </span><span class="sd">"""Write a mono 16-bit WAV file (standard library only, no audio backend)."""</span>
+</span><span id="line-232">    <span class="k">with</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">filepath</span><span class="p">),</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="line-233">        <span class="n">f</span><span class="o">.</span><span class="n">setnchannels</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-234">        <span class="n">f</span><span class="o">.</span><span class="n">setsampwidth</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span><span id="line-235">        <span class="n">f</span><span class="o">.</span><span class="n">setframerate</span><span class="p">(</span><span class="n">sample_rate</span><span class="p">)</span>
+</span><span id="line-236">        <span class="n">f</span><span class="o">.</span><span class="n">writeframes</span><span class="p">(</span><span class="n">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">)</span><span class="o">.</span><span class="n">tobytes</span><span class="p">())</span></div>
+
+</span><span id="line-237">
+</span><span id="line-238">
+<div class="viewcode-block" id="play">
+<a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.play">[docs]</a>
+</span><span id="line-239"><span class="k">def</span><span class="w"> </span><span class="nf">play</span><span class="p">(</span><span class="n">waveform</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-240"><span class="w">    </span><span class="sd">"""Play a waveform through the default output device (the ``play`` extra)."""</span>
+</span><span id="line-241">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-242">        <span class="kn">import</span><span class="w"> </span><span class="nn">sounddevice</span>
+</span><span id="line-243">    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span id="line-244">        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+</span><span id="line-245">            <span class="s2">"Playing sound needs the 'sounddevice' package: "</span>
+</span><span id="line-246">            <span class="s2">"pip install 'sonification[play]'. "</span>
+</span><span id="line-247">            <span class="s2">"Or write a file with write_wav(...) and play it with any player."</span>
+</span><span id="line-248">        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span id="line-249">    <span class="n">sounddevice</span><span class="o">.</span><span class="n">play</span><span class="p">(</span><span class="n">to_int16</span><span class="p">(</span><span class="n">waveform</span><span class="p">),</span> <span class="n">sample_rate</span><span class="p">)</span>
+</span><span id="line-250">    <span class="k">if</span> <span class="n">wait</span><span class="p">:</span>
+</span><span id="line-251">        <span class="n">sounddevice</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span></div>
+
+</span><span id="line-252">
+</span><span id="line-253">
 <div class="viewcode-block" id="sonify_dataframe">
 <a class="viewcode-back" href="../../_autosummary/sonification.dataframe.html#sonification.sonify_dataframe">[docs]</a>
-</span><span id="line-215"><span class="k">def</span><span class="w"> </span><span class="nf">sonify_dataframe</span><span class="p">(</span>
-</span><span id="line-216">    <span class="n">table</span><span class="p">,</span>
-</span><span id="line-217">    <span class="n">pitch_col</span><span class="p">,</span>
-</span><span id="line-218">    <span class="n">duration_col</span><span class="p">,</span>
-</span><span id="line-219">    <span class="n">volume_col</span><span class="p">,</span>
-</span><span id="line-220">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-221">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
-</span><span id="line-222">    <span class="n">filepath</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="line-223">    <span class="n">to_frequency</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">linear_frequency</span><span class="p">,</span>
-</span><span id="line-224">    <span class="n">duration_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_DURATION_RANGE</span><span class="p">,</span>
-</span><span id="line-225">    <span class="n">volume_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_VOLUME_RANGE</span><span class="p">,</span>
-</span><span id="line-226">    <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">,</span>
-</span><span id="line-227">    <span class="n">synth</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">tone</span><span class="p">,</span>
-</span><span id="line-228"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-</span><span id="line-229"><span class="w">    </span><span class="sd">"""Sonify a table: normalise it, one tone per row, optionally write a WAV.</span>
-</span><span id="line-230">
-</span><span id="line-231"><span class="sd">    ``table`` is a ``pandas.DataFrame`` or any mapping of column name to values.</span>
-</span><span id="line-232"><span class="sd">    After ``normalizer`` (to ``[0, 1]``), durations are stretched over</span>
-</span><span id="line-233"><span class="sd">    ``duration_range`` seconds and volumes over ``volume_range``.</span>
-</span><span id="line-234"><span class="sd">    Returns ``(waveform, sample_rate)``; with ``filepath``, also writes it there.</span>
-</span><span id="line-235"><span class="sd">    """</span>
-</span><span id="line-236">    <span class="n">columns</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">normalizer</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
-</span><span id="line-237">    <span class="n">columns</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span>
-</span><span id="line-238">    <span class="n">columns</span><span class="p">[</span><span class="n">duration_col</span><span class="p">]</span> <span class="o">=</span> <span class="n">stretch</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">duration_col</span><span class="p">],</span> <span class="n">duration_range</span><span class="p">)</span>
-</span><span id="line-239">    <span class="n">columns</span><span class="p">[</span><span class="n">volume_col</span><span class="p">]</span> <span class="o">=</span> <span class="n">stretch</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">volume_col</span><span class="p">],</span> <span class="n">volume_range</span><span class="p">)</span>
-</span><span id="line-240">    <span class="n">waveform</span> <span class="o">=</span> <span class="n">map_features_to_audio</span><span class="p">(</span>
-</span><span id="line-241">        <span class="n">columns</span><span class="p">,</span>
-</span><span id="line-242">        <span class="n">pitch_col</span><span class="p">,</span>
-</span><span id="line-243">        <span class="n">duration_col</span><span class="p">,</span>
-</span><span id="line-244">        <span class="n">volume_col</span><span class="p">,</span>
-</span><span id="line-245">        <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
-</span><span id="line-246">        <span class="n">to_frequency</span><span class="o">=</span><span class="n">to_frequency</span><span class="p">,</span>
-</span><span id="line-247">        <span class="n">synth</span><span class="o">=</span><span class="n">synth</span><span class="p">,</span>
-</span><span id="line-248">    <span class="p">)</span>
-</span><span id="line-249">    <span class="k">if</span> <span class="n">filepath</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-250">        <span class="n">write_wav</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span>
-</span><span id="line-251">    <span class="k">return</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span></div>
+</span><span id="line-254"><span class="k">def</span><span class="w"> </span><span class="nf">sonify_dataframe</span><span class="p">(</span>
+</span><span id="line-255">    <span class="n">table</span><span class="p">,</span>
+</span><span id="line-256">    <span class="n">pitch_col</span><span class="p">,</span>
+</span><span id="line-257">    <span class="n">duration_col</span><span class="p">,</span>
+</span><span id="line-258">    <span class="n">volume_col</span><span class="p">,</span>
+</span><span id="line-259">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-260">    <span class="n">sample_rate</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SAMPLE_RATE</span><span class="p">,</span>
+</span><span id="line-261">    <span class="n">filepath</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-262">    <span class="n">to_frequency</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">linear_frequency</span><span class="p">,</span>
+</span><span id="line-263">    <span class="n">duration_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_DURATION_RANGE</span><span class="p">,</span>
+</span><span id="line-264">    <span class="n">volume_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_VOLUME_RANGE</span><span class="p">,</span>
+</span><span id="line-265">    <span class="n">normalizer</span><span class="p">:</span> <span class="n">Callable</span> <span class="o">=</span> <span class="n">normalize</span><span class="p">,</span>
+</span><span id="line-266">    <span class="n">synth</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="n">tone</span><span class="p">,</span>
+</span><span id="line-267"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+</span><span id="line-268"><span class="w">    </span><span class="sd">"""Sonify a table: normalise it, one tone per row, optionally write a WAV.</span>
+</span><span id="line-269">
+</span><span id="line-270"><span class="sd">    ``table`` is a ``pandas.DataFrame`` or any mapping of column name to values.</span>
+</span><span id="line-271"><span class="sd">    After ``normalizer`` (to ``[0, 1]``), durations are stretched over</span>
+</span><span id="line-272"><span class="sd">    ``duration_range`` seconds and volumes over ``volume_range``.</span>
+</span><span id="line-273"><span class="sd">    Returns ``(waveform, sample_rate)``; with ``filepath``, also writes it there.</span>
+</span><span id="line-274"><span class="sd">    """</span>
+</span><span id="line-275">    <span class="n">columns</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">normalizer</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+</span><span id="line-276">    <span class="n">columns</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span>
+</span><span id="line-277">    <span class="n">columns</span><span class="p">[</span><span class="n">duration_col</span><span class="p">]</span> <span class="o">=</span> <span class="n">stretch</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">duration_col</span><span class="p">],</span> <span class="n">duration_range</span><span class="p">)</span>
+</span><span id="line-278">    <span class="n">columns</span><span class="p">[</span><span class="n">volume_col</span><span class="p">]</span> <span class="o">=</span> <span class="n">stretch</span><span class="p">(</span><span class="n">columns</span><span class="p">[</span><span class="n">volume_col</span><span class="p">],</span> <span class="n">volume_range</span><span class="p">)</span>
+</span><span id="line-279">    <span class="n">waveform</span> <span class="o">=</span> <span class="n">map_features_to_audio</span><span class="p">(</span>
+</span><span id="line-280">        <span class="n">columns</span><span class="p">,</span>
+</span><span id="line-281">        <span class="n">pitch_col</span><span class="p">,</span>
+</span><span id="line-282">        <span class="n">duration_col</span><span class="p">,</span>
+</span><span id="line-283">        <span class="n">volume_col</span><span class="p">,</span>
+</span><span id="line-284">        <span class="n">sample_rate</span><span class="o">=</span><span class="n">sample_rate</span><span class="p">,</span>
+</span><span id="line-285">        <span class="n">to_frequency</span><span class="o">=</span><span class="n">to_frequency</span><span class="p">,</span>
+</span><span id="line-286">        <span class="n">synth</span><span class="o">=</span><span class="n">synth</span><span class="p">,</span>
+</span><span id="line-287">    <span class="p">)</span>
+</span><span id="line-288">    <span class="k">if</span> <span class="n">filepath</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-289">        <span class="n">write_wav</span><span class="p">(</span><span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span><span class="p">,</span> <span class="n">filepath</span><span class="p">)</span>
+</span><span id="line-290">    <span class="k">return</span> <span class="n">waveform</span><span class="p">,</span> <span class="n">sample_rate</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -452,7 +491,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
+    <script src="../../_static/documentation_options.js?v=9fc46840"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

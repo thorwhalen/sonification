@@ -2,7 +2,6 @@
 
 > Map data to sound, allowing it to be interpreted in an auditory manner
 
-
 ## Pages in this subsection
 
 - [sonification](sonification.html.md): Data sonification: map data to sound so it can be heard.
