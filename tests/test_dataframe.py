@@ -122,7 +122,9 @@ def test_dataframe_input_matches_mapping_input():
 
 
 @pytest.mark.parametrize("missing", [None, float("nan")])
-@pytest.mark.parametrize("values", [[2, 10, 9], [2.5, 10, 9], ["a", "b", "c"]])
+@pytest.mark.parametrize(
+    "values", [[2, 10, 9], [2.5, 10, 9], ["a", "b", "c"], [3, 3, 3], ["a", "a", "a"]]
+)
 def test_a_missing_value_raises_whatever_the_column_holds(values, missing):
     table = dict(TABLE, pitch=[values[0], missing, *values[1:]])
     with pytest.raises(ValueError, match="pitch.*missing"):
@@ -142,6 +144,7 @@ def test_a_missing_value_in_a_dataframe_raises():
         "nullable": pd.array([2, None, 10, 9], dtype="Int64"),
         "text": ["a", None, "b", "c"],
         "date": pd.to_datetime(["2020-01-01", None, "2020-01-03", "2020-01-02"]),
+        "delay": pd.to_timedelta(["1h", None, "5h", "3h"]),
     }
     table = pd.DataFrame({**TABLE, **columns})
     for name in columns:
@@ -150,3 +153,4 @@ def test_a_missing_value_in_a_dataframe_raises():
     normalized, _ = normalize(table.dropna())
     assert normalized["nullable"].tolist() == pytest.approx([0, 1, 7 / 8])
     assert normalized["date"].tolist() == pytest.approx([0, 1, 1 / 2])
+    assert normalized["delay"].tolist() == pytest.approx([0, 1, 1 / 2])

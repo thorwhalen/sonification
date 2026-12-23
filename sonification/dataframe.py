@@ -77,13 +77,15 @@ def _missing(values: np.ndarray) -> np.ndarray:
 
 
 def _min_max(values: np.ndarray) -> np.ndarray:
-    """Scale to ``[0, 1]``; a constant column becomes all zeros."""
+    """Scale to ``[0, 1]``; a constant column becomes all zeros. Missing values are nan."""
+    missing = _missing(values)
     values = values.astype(float)
+    values[missing] = np.nan
     if values.size == 0:
         return values
     lo, hi = np.nanmin(values), np.nanmax(values)
     if hi == lo:
-        return np.zeros_like(values)
+        return np.where(np.isnan(values), np.nan, 0.0)
     return (values - lo) / (hi - lo)
 
 
