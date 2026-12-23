@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 0.9260749816894531,
-  "commit_message": "Raise on a missing value among equal values and among time spans\n\nA constant column was filled with zeros, its nan included, and numpy counts timedelta64\nas a number, so its NaT was never looked for.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "8c2c5adfc0331519744e22cabcf5257c0afc470f",
+  "collection_duration_seconds": 1.0145800113677979,
+  "commit_message": "Raise on a missing value in any kind of column (#13)\n\n* Raise on a missing value in any kind of column\n\nA None among numbers made numpy hold the column as objects, so it was\nlabel-encoded in the order of the text (\"10\" before \"2\") and the None got a\ncode of its own, where the README says that missing values raise an error.\nMissing values (None, nan, NaT, pandas.NA) are now set apart first: what is\nleft is scaled if it is numbers and label-encoded otherwise, and the missing\nones stay nan, which sonify_dataframe reports.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* Raise on a missing value among equal values and among time spans\n\nA constant column was filled with zeros, its nan included, and numpy counts timedelta64\nas a number, so its NaT was never looked for.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "2735d3170458b90ff9f6b52a883759eb5794725b",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -33,14 +33,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-10T17:43:10Z",
+      "last_success_timestamp": "2026-12-23T20:42:58Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/48607345888",
+      "run_url": "https://github.com/thorwhalen/sonification/actions/runs/51433412273",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T20:42:55.718342Z",
+  "timestamp": "2026-12-23T20:47:42.050550Z",
   "workflow_status": {}
 }
