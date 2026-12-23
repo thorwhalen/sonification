@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import wave
 from collections.abc import Callable, Mapping
+from numbers import Real
 from typing import Any
 
 import numpy as np
@@ -44,7 +45,35 @@ _INT16_MAX = 32767
 
 def _column_items(table) -> list[tuple[Any, np.ndarray]]:
     """The (name, values) pairs of a DataFrame or a mapping of sequences."""
-    return [(name, np.asarray(values)) for name, values in table.items()]
+
+    def _as_array(values):
+        array = np.asarray(values)
+        if array.dtype.kind in "SU" and not isinstance(values, np.ndarray):
+            # numpy wrote every value as text; a float nan among them must stay one
+            array = np.asarray(values, dtype=object)
+        return array
+
+    return [(name, _as_array(values)) for name, values in table.items()]
+
+
+def _missing(values: np.ndarray) -> np.ndarray:
+    """Where ``values`` has no value: None, nan, NaT or pandas' NA.
+
+    >>> _missing(np.array([2, None, float("nan"), "a"], dtype=object)).tolist()
+    [False, True, True, False]
+    """
+
+    def _is_missing(value) -> bool:
+        try:
+            return value is None or bool(value != value)
+        except TypeError:  # pandas.NA is neither equal to itself nor different
+            return True
+
+    if values.dtype.kind in "OmM":
+        return np.array([_is_missing(x) for x in values.flat], dtype=bool).reshape(
+            values.shape
+        )
+    return np.zeros(values.shape, dtype=bool)
 
 
 def _min_max(values: np.ndarray) -> np.ndarray:
@@ -63,22 +92,30 @@ def normalize(table) -> tuple[dict[Any, np.ndarray], dict[Any, np.ndarray]]:
 
     Returns ``(columns, encodings)``: ``columns`` maps each column name to its
     values in ``[0, 1]``; ``encodings`` maps each encoded column to its labels,
-    in code order (label ``encodings[c][k]`` became code ``k``).
+    in code order (label ``encodings[c][k]`` became code ``k``). A missing value
+    (None, nan) gets no label and stays nan.
 
     >>> cols, enc = normalize({"x": [10, 20, 30], "kind": ["b", "a", "b"]})
     >>> cols["x"].tolist()
     [0.0, 0.5, 1.0]
     >>> enc["kind"].tolist(), cols["kind"].tolist()
     (['a', 'b'], [1.0, 0.0, 1.0])
+    >>> normalize({"x": [2, None, 10]})[0]["x"].tolist()
+    [0.0, nan, 1.0]
     """
     columns, encodings = {}, {}
     for name, values in _column_items(table):
         if np.issubdtype(values.dtype, np.number) or values.dtype == bool:
             columns[name] = _min_max(values)
-        else:
-            labels, codes = np.unique(values.astype(str), return_inverse=True)
+            continue
+        present = ~_missing(values)
+        numbers = values[present]
+        if values.dtype != object or not all(isinstance(x, Real) for x in numbers):
+            labels, numbers = np.unique(numbers.astype(str), return_inverse=True)
             encodings[name] = labels
-            columns[name] = _min_max(codes)
+        filled = np.full(values.shape, np.nan)
+        filled[present] = numbers
+        columns[name] = _min_max(filled)
     return columns, encodings
 
 
